@@ -660,9 +660,18 @@ export const cardStyles = css`
     z-index: 2;
   }
   .dialog {
-    /* Opaque even in glass themes: a solid base under the theme's card colour. */
-    background-color: var(--jbl-solid-bg);
-    background-image: linear-gradient(var(--card-background-color, transparent), var(--card-background-color, transparent));
+    /* The pop-up surface comes from the theme: --card-popup-background, then the theme's
+       dialog surface. Without either it stays opaque: a solid base under the card colour,
+       because glass themes make --ha-card-background translucent. */
+    background: var(
+      --card-popup-background,
+      var(
+        --ha-dialog-surface-background,
+        linear-gradient(var(--card-background-color, transparent), var(--card-background-color, transparent)) var(--jbl-solid-bg)
+      )
+    );
+    -webkit-backdrop-filter: var(--card-popup-backdrop-filter, var(--ha-dialog-surface-backdrop-filter, none));
+    backdrop-filter: var(--card-popup-backdrop-filter, var(--ha-dialog-surface-backdrop-filter, none));
     color: var(--jbl-text);
     border-radius: var(--jbl-radius);
     padding: 16px;
