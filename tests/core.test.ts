@@ -130,3 +130,10 @@ describe("state helpers", () => {
     expect(selectOptions(undefined, ["z"])).toEqual(["z"]);
   });
 });
+
+describe("logo option", () => {
+  it("keeps a logo URL and drops an empty one", () => {
+    expect(normalizeConfig({ type: "custom:jbl-bar-card", logo: " /local/jbl.webp " }).logo).toBe("/local/jbl.webp");
+    expect(normalizeConfig({ type: "custom:jbl-bar-card", logo: "" }).logo).toBeUndefined();
+  });
+});
