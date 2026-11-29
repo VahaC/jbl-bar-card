@@ -131,6 +131,11 @@ export interface JblBarCardConfig {
   default_tab?: TabId;
   compact?: boolean;
   /**
+   * Keep the card at the height of its default tab: the other tabs scroll inside it instead
+   * of making the card taller or shorter when they are opened.
+   */
+  keep_height?: boolean;
+  /**
    * Show the recent timers/messages even when several JBL bars exist. Their buttons
    * (button.jbl_recent_*) are not tied to a device and belong to the first bar HA loaded.
    */
@@ -147,6 +152,7 @@ export interface NormalizedConfig {
   tabs: TabId[];
   default_tab: TabId;
   compact: boolean;
+  keep_height: boolean;
   recent: boolean;
   layouts: TabLayouts;
 }

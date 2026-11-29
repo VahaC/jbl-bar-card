@@ -500,15 +500,81 @@ export const sharedStyles = css`
       animation-duration: 2.4s;
     }
   }
+
+  /* Hover: a soft shadow under anything clickable, the same look as the other dashboard cards. */
+  .icon-btn,
+  .btn,
+  .chip,
+  .seg button {
+    transition: box-shadow 160ms ease, background 120ms ease, color 120ms ease, border-color 160ms ease,
+      transform 100ms ease;
+  }
+  .icon-btn:hover:not(:disabled),
+  .btn:hover:not(:disabled),
+  .chip:hover:not(:disabled) {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(var(--jbl-accent-rgb), 0.45);
+  }
+  .seg button:hover:not(:disabled):not(.active) {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  }
+  .icon-btn.on:not(:disabled),
+  .chip.on:not(:disabled) {
+    box-shadow: 0 4px 14px rgba(var(--jbl-accent-rgb), 0.35);
+  }
+  .icon-btn.on:hover:not(:disabled),
+  .chip.on:hover:not(:disabled) {
+    box-shadow: 0 6px 20px rgba(var(--jbl-accent-rgb), 0.5);
+  }
+  .icon-btn:active:not(:disabled),
+  .btn:active:not(:disabled),
+  .chip:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  /* Native slider when it cannot be used (bar in standby): a quiet track without a thumb. */
+  input[type="range"].slider:disabled {
+    opacity: 1;
+    accent-color: var(--jbl-disabled);
+    filter: grayscale(1);
+  }
+  input[type="range"].slider:disabled::-webkit-slider-thumb {
+    visibility: hidden;
+  }
+  input[type="range"].slider:disabled::-moz-range-thumb {
+    visibility: hidden;
+  }
 `;
 
 /** Styles of the card shell: header, tabs, strips, dialog, compact mode. */
 export const cardStyles = css`
+  /* A fixed height (grid rows in a sections view) keeps the card at that height: the content
+     scrolls inside it rather than spilling over the cards below. With rows: auto, 100% of an
+     auto-height parent is auto, so nothing changes. */
+  :host {
+    display: block;
+    height: 100%;
+  }
   ha-card {
     position: relative;
     overflow: hidden;
     padding: 16px;
     box-sizing: border-box;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  /* The header and the tabs stay in place; only the tab's content scrolls when the card is
+     shorter than it. */
+  .shell {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  /* keep_height: away from the default tab the card keeps the height it had there. Set on the
+     host, not on ha-card, so a theme transition on ha-card does not animate the change. */
+  :host([locked]) {
+    height: var(--jbl-locked-height);
   }
   :host([compact]) ha-card {
     padding: 12px;
@@ -525,14 +591,27 @@ export const cardStyles = css`
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background: var(--jbl-accent-fill);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.12)), var(--jbl-accent-fill);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 4px 14px rgba(var(--jbl-accent-rgb), 0.35);
     color: var(--jbl-on-accent);
-    font-weight: 800;
-    font-size: 0.85rem;
-    letter-spacing: 0.02em;
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+  /* Vector lettering: stays sharp at any zoom or device pixel ratio. */
+  .badge-jbl svg {
+    display: block;
+    width: 30px;
+    height: 14px;
+    overflow: visible;
+  }
+  .badge-jbl text {
+    fill: currentColor;
+    font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: -0.4px;
+    text-rendering: geometricPrecision;
   }
   .titles {
     flex: 1 1 auto;
@@ -565,10 +644,28 @@ export const cardStyles = css`
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .power {
+    width: 42px;
+    height: 42px;
+    border-color: rgba(var(--jbl-accent-rgb), 0.55);
+    background: rgba(var(--jbl-accent-rgb), 0.14);
+    color: var(--jbl-accent);
+    box-shadow: 0 4px 16px rgba(var(--jbl-accent-rgb), 0.3);
+  }
+  .power:hover:not(:disabled) {
+    box-shadow: 0 6px 22px rgba(var(--jbl-accent-rgb), 0.5);
+  }
   .power.on {
     background: var(--jbl-accent-fill);
     border-color: var(--jbl-accent-fill);
     color: var(--jbl-on-accent);
+    box-shadow: 0 6px 20px rgba(var(--jbl-accent-rgb), 0.55);
+  }
+  .power.on:not(:disabled) {
+    box-shadow: 0 6px 20px rgba(var(--jbl-accent-rgb), 0.55);
+  }
+  .power.on:hover:not(:disabled) {
+    box-shadow: 0 8px 26px rgba(var(--jbl-accent-rgb), 0.7);
   }
 
   .tabs {
@@ -598,10 +695,29 @@ export const cardStyles = css`
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .tab {
+    border-radius: 10px 10px 0 0;
+    transition: background 140ms ease, color 140ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  }
+  .tab:hover {
+    color: var(--jbl-text, var(--primary-text-color));
+    background: rgba(var(--jbl-accent-rgb), 0.1);
+    border-bottom-color: rgba(var(--jbl-accent-rgb), 0.55);
+    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.25);
+  }
+  .tab:focus-visible {
+    outline: 2px solid rgba(var(--jbl-accent-rgb), 0.6);
+    outline-offset: -2px;
+  }
   .tab[aria-selected="true"] {
     color: var(--jbl-accent-text);
     border-bottom-color: var(--jbl-accent);
     font-weight: 500;
+  }
+  .tab[aria-selected="true"]:hover {
+    color: var(--jbl-accent-text);
+    border-bottom-color: var(--jbl-accent);
+    background: rgba(var(--jbl-accent-rgb), 0.14);
   }
   @container (max-width: 360px) {
     .tab .tab-label {
@@ -609,8 +725,19 @@ export const cardStyles = css`
     }
   }
 
+  /* The scroller reaches the card's sides and bottom (the card's padding moves inside it), so
+     glows and shadows near the edge are not cut off. Sideways it never scrolls. */
   .content {
-    margin-top: 14px;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 10px -16px -16px;
+    padding: 4px 16px 16px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  :host([compact]) .content {
+    margin: 10px -12px -12px;
+    padding: 4px 12px 12px;
   }
 
   .strip {
@@ -660,9 +787,18 @@ export const cardStyles = css`
     z-index: 2;
   }
   .dialog {
-    /* Opaque even in glass themes: a solid base under the theme's card colour. */
-    background-color: var(--jbl-solid-bg);
-    background-image: linear-gradient(var(--card-background-color, transparent), var(--card-background-color, transparent));
+    /* The pop-up surface comes from the theme: --card-popup-background, then the theme's
+       dialog surface. Without either it stays opaque: a solid base under the card colour,
+       because glass themes make --ha-card-background translucent. */
+    background: var(
+      --card-popup-background,
+      var(
+        --ha-dialog-surface-background,
+        linear-gradient(var(--card-background-color, transparent), var(--card-background-color, transparent)) var(--jbl-solid-bg)
+      )
+    );
+    -webkit-backdrop-filter: var(--card-popup-backdrop-filter, var(--ha-dialog-surface-backdrop-filter, none));
+    backdrop-filter: var(--card-popup-backdrop-filter, var(--ha-dialog-surface-backdrop-filter, none));
     color: var(--jbl-text);
     border-radius: var(--jbl-radius);
     padding: 16px;
