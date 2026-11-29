@@ -27,6 +27,9 @@ All notable changes to this project are documented here. The format follows
   Themes with neither keep the current opaque look.
 - Confirmation dialog: the card behind it is no longer dimmed, so it looks like the other
   pop-ups on the dashboard.
+- Lists (sound presets, timer durations): the opened list follows the theme instead of opening
+  white on a dark theme. It uses `--dropdown-background-color`, `--dropdown-text-color` and
+  `--dropdown-color-scheme` when the theme sets them, then the theme's background and text colours.
 - Look: a glowing power button, hover shadows on the controls and the tabs, a sharper JBL badge,
   and an empty volume track while the bar is off. The sleep timer and the seven EQ bands fit on
   one row.
