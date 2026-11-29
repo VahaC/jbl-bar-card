@@ -25,6 +25,8 @@ All notable changes to this project are documented here. The format follows
   `--card-popup-background` / `--card-popup-backdrop-filter` when the theme sets them, then the
   theme's dialog surface (`--ha-dialog-surface-background` / `--ha-dialog-surface-backdrop-filter`).
   Themes with neither keep the current opaque look.
+- Confirmation dialog: the card behind it is no longer dimmed, so it looks like the other
+  pop-ups on the dashboard.
 - Look: a glowing power button, hover shadows on the controls and the tabs, a sharper JBL badge,
   and an empty volume track while the bar is off. The sleep timer and the seven EQ bands fit on
   one row.
