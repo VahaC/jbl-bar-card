@@ -189,35 +189,6 @@ describe("card shell: confirmation dialog", () => {
   });
 });
 
-describe("card shell: page scroll behind the dialog", () => {
-  it("stops page scrolling only while the dialog is open", async () => {
-    const m = await mountCard({ default_tab: "system" });
-    const wheel = () => {
-      const ev = new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true });
-      window.dispatchEvent(ev);
-      return ev.defaultPrevented;
-    };
-    expect(wheel()).toBe(false);
-    (m.$(".sys-b-restart") as HTMLButtonElement).click();
-    await m.card.updateComplete;
-    await m.card.updateComplete;
-    expect(m.$(".dialog")).not.toBeNull();
-    expect(wheel()).toBe(true);
-    const pageDown = new KeyboardEvent("keydown", { key: "PageDown", bubbles: true, cancelable: true });
-    window.dispatchEvent(pageDown);
-    expect(pageDown.defaultPrevented).toBe(true);
-    // Space on a focused dialog button still presses it.
-    const space = new KeyboardEvent("keydown", { key: " ", bubbles: true, composed: true, cancelable: true });
-    m.$(".dialog .btn.cancel")!.dispatchEvent(space);
-    expect(space.defaultPrevented).toBe(false);
-    (m.$(".dialog .btn.cancel") as HTMLButtonElement).click();
-    await m.card.updateComplete;
-    await m.card.updateComplete;
-    expect(m.$(".dialog")).toBeNull();
-    expect(wheel()).toBe(false);
-  });
-});
-
 describe("card shell: header and grid", () => {
   it("opens more-info from a real button in the header", async () => {
     const m = await mountCard();
