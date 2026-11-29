@@ -12,6 +12,12 @@ All notable changes to this project are documented here. The format follows
   **JBL Bar Card** in the Marketplace (Home Assistant 2026.11 and newer) or HACS. Adding it as a
   custom repository is kept as a fallback.
 
+### Fixed
+
+- A card given a fixed height (grid rows in a sections view) now keeps that height and scrolls its
+  content inside, instead of spilling over the cards below. Cards with automatic height are
+  unchanged.
+
 ## [0.2.1] - 2026-11-22
 
 ### Fixed
