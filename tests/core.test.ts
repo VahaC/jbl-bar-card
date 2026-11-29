@@ -18,6 +18,7 @@ describe("config", () => {
       tabs: ["home", "sound", "timers", "system"],
       default_tab: "home",
       compact: false,
+      keep_height: false,
       recent: false,
       layouts: { home: "classic", sound: "classic", timers: "classic", system: "list" },
     });

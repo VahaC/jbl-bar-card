@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "lit";
 import { IMAGES } from "../src/assets";
 import { batteryIcon, renderHomeTab } from "../src/tabs/home";
@@ -23,6 +23,47 @@ describe("card shell", () => {
     expect(m.$(".name")?.textContent).toBe("Living room");
     expect(m.$(".tabs")).toBeNull();
     expect(m.$(".room")).not.toBeNull();
+  });
+
+  it("keep_height keeps the default tab's height on the other tabs", async () => {
+    let resized: (() => void) | undefined;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(cb: () => void) {
+          resized = cb;
+        }
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    try {
+      const m = await mountCard({ keep_height: true });
+      let height = 650;
+      m.$("ha-card")!.getBoundingClientRect = () => ({ height }) as DOMRect;
+      resized!();
+      expect(m.card.style.getPropertyValue("--jbl-locked-height")).toBe("650px");
+      expect(m.card.hasAttribute("locked")).toBe(false);
+      m.$$(".tab")[1].click();
+      await m.card.updateComplete;
+      expect(m.card.hasAttribute("locked")).toBe(true);
+      // Coming back, the first layout can be short while the tab's content is still drawn: only
+      // the observer's settled size counts.
+      height = 607;
+      m.$$(".tab")[0].click();
+      await m.card.updateComplete;
+      expect(m.card.hasAttribute("locked")).toBe(false);
+      expect(m.card.style.getPropertyValue("--jbl-locked-height")).toBe("650px");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("does not lock the height without keep_height", async () => {
+    const m = await mountCard();
+    m.$$(".tab")[1].click();
+    await m.card.updateComplete;
+    expect(m.card.hasAttribute("locked")).toBe(false);
   });
 
   it("switches tabs and honours the tab list", async () => {
