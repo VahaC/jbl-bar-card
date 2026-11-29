@@ -476,6 +476,13 @@ export const sharedStyles = css`
     padding: 7px 10px;
     min-width: 0;
     box-sizing: border-box;
+    /* The opened list follows the theme instead of the browser's white default. */
+    color-scheme: var(--dropdown-color-scheme, normal);
+  }
+  .field select option,
+  select.select option {
+    background-color: var(--dropdown-background-color, var(--primary-background-color, var(--jbl-card-bg)));
+    color: var(--dropdown-text-color, var(--jbl-text));
   }
 
   /* Spinner */
