@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format follows
 - README: the card is now in the default HACS catalog, so installation starts with searching for
   **JBL Bar Card** in the Marketplace (Home Assistant 2026.11 and newer) or HACS. Adding it as a
   custom repository is kept as a fallback.
+- Confirmation dialog: its surface and blur come from the theme. It uses
+  `--card-popup-background` / `--card-popup-backdrop-filter` when the theme sets them, then the
+  theme's dialog surface (`--ha-dialog-surface-background` / `--ha-dialog-surface-backdrop-filter`).
+  Themes with neither keep the current opaque look.
 
 ## [0.2.1] - 2026-11-22
 
