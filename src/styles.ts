@@ -504,11 +504,35 @@ export const sharedStyles = css`
 
 /** Styles of the card shell: header, tabs, strips, dialog, compact mode. */
 export const cardStyles = css`
+  /* A fixed height (grid rows in a sections view) keeps the card at that height: the content
+     scrolls inside it rather than spilling over the cards below. With rows: auto, 100% of an
+     auto-height parent is auto, so nothing changes. */
+  :host {
+    display: block;
+    height: 100%;
+  }
   ha-card {
     position: relative;
     overflow: hidden;
     padding: 16px;
     box-sizing: border-box;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  /* The scroller reaches the card's edges (the card's padding moves inside it), so glows and
+     shadows near the edge are not cut off. Sideways it never scrolls. */
+  .shell {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: -16px;
+    padding: 16px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  :host([compact]) .shell {
+    margin: -12px;
+    padding: 12px;
   }
   :host([compact]) ha-card {
     padding: 12px;
