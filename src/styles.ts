@@ -520,19 +520,18 @@ export const cardStyles = css`
     display: flex;
     flex-direction: column;
   }
-  /* The scroller reaches the card's edges (the card's padding moves inside it), so glows and
-     shadows near the edge are not cut off. Sideways it never scrolls. */
+  /* The header and the tabs stay in place; only the tab's content scrolls when the card is
+     shorter than it. */
   .shell {
     flex: 1 1 auto;
     min-height: 0;
-    margin: -16px;
-    padding: 16px;
-    overflow-x: hidden;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
   }
-  :host([compact]) .shell {
-    margin: -12px;
-    padding: 12px;
+  /* keep_height: away from the default tab the card keeps the height it had there. Set on the
+     host, not on ha-card, so a theme transition on ha-card does not animate the change. */
+  :host([locked]) {
+    height: var(--jbl-locked-height);
   }
   :host([compact]) ha-card {
     padding: 12px;
@@ -633,8 +632,19 @@ export const cardStyles = css`
     }
   }
 
+  /* The scroller reaches the card's sides and bottom (the card's padding moves inside it), so
+     glows and shadows near the edge are not cut off. Sideways it never scrolls. */
   .content {
-    margin-top: 14px;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 10px -16px -16px;
+    padding: 4px 16px 16px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  :host([compact]) .content {
+    margin: 10px -12px -12px;
+    padding: 4px 12px 12px;
   }
 
   .strip {

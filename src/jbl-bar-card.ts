@@ -92,6 +92,9 @@ export class JblBarCard extends LitElement {
   /** The element focused when the dialog opened, to give focus back on close. */
   private _dialogOpener?: HTMLElement;
   private _dialogFocused = false;
+  /** keep_height: follows the default tab's height while it shows (its content can still grow). */
+  private _heightObserver?: ResizeObserver;
+  private _observedCard?: Element;
 
   /* ---------------- Lovelace API ---------------- */
 
@@ -143,6 +146,8 @@ export class JblBarCard extends LitElement {
     this._stopTick();
     for (const t of this._timeouts) clearTimeout(t);
     this._timeouts.clear();
+    this._heightObserver?.disconnect();
+    this._observedCard = undefined;
   }
 
   protected override shouldUpdate(changed: PropertyValues): boolean {
@@ -170,9 +175,15 @@ export class JblBarCard extends LitElement {
     if (changed.has("hass")) this.toggleAttribute("dark", this.hass?.themes?.darkMode === true);
   }
 
-  protected override updated(): void {
+  protected override updated(changed: PropertyValues): void {
+    // A newly opened tab starts at its top.
+    if (changed.has("_tab")) {
+      const content = this.renderRoot.querySelector(".content");
+      if (content) content.scrollTop = 0;
+    }
     if (this._tickWanted) this._startTick();
     else this._stopTick();
+    this._keepHeight();
     this._rovingTabindex();
     if (this._dialog && !this._dialogFocused) {
       this._dialogFocused = true;
@@ -182,6 +193,45 @@ export class JblBarCard extends LitElement {
       // The dialog is centred on the card: on a tall card it may sit outside the viewport.
       dialog?.scrollIntoView?.({ block: "nearest" });
     }
+  }
+
+  /**
+   * keep_height: on the default tab the card takes its natural height, which is remembered; on the
+   * other tabs the card keeps that height and their content scrolls inside it (see .content).
+   */
+  private _keepHeight(): void {
+    const config = this._config;
+    if (!config?.keep_height || config.compact) {
+      this.removeAttribute("locked");
+      this._heightObserver?.disconnect();
+      this._observedCard = undefined;
+      return;
+    }
+    const tab = config.tabs.includes(this._tab) ? this._tab : (config.tabs[0] ?? "home");
+    if (tab === config.default_tab) {
+      this.removeAttribute("locked");
+      // Measured from a ResizeObserver, which reports the settled size: right after a render the
+      // tab's nested content may not be laid out yet (e.g. still loading, or coming back to it).
+      if (typeof ResizeObserver === "undefined") {
+        this._measureHeight();
+        return;
+      }
+      const card = this.renderRoot.querySelector("ha-card");
+      if (card && card !== this._observedCard) {
+        this._heightObserver ??= new ResizeObserver(() => this._measureHeight());
+        this._heightObserver.disconnect();
+        this._heightObserver.observe(card);
+        this._observedCard = card;
+      }
+    } else if (this.style.getPropertyValue("--jbl-locked-height")) {
+      this.setAttribute("locked", "");
+    }
+  }
+
+  private _measureHeight(): void {
+    if (this.hasAttribute("locked")) return;
+    const height = this.renderRoot.querySelector("ha-card")?.getBoundingClientRect().height ?? 0;
+    if (height > 0) this.style.setProperty("--jbl-locked-height", `${height}px`);
   }
 
   /** Radio groups (role=radiogroup): only the checked radio is a Tab stop; arrows move (see _onKeydown). */
