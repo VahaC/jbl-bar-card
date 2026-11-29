@@ -37,8 +37,6 @@ All notable changes to this project are documented here. The format follows
 - When the card scrolls, only the tab's content moves: the header and the tabs stay in place, and a
   newly opened tab starts at its top. Nothing scrolls sideways, and glows near the card's edge are
   not cut off.
-- The page behind the confirmation dialog no longer scrolls (mouse wheel, touch and scroll keys),
-  like Home Assistant's own dialogs.
 
 ## [0.2.1] - 2026-11-22
 
