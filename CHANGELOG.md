@@ -12,11 +12,18 @@ All notable changes to this project are documented here. The format follows
   **JBL Bar Card** in the Marketplace (Home Assistant 2026.11 and newer) or HACS. Adding it as a
   custom repository is kept as a fallback.
 
+### Added
+
+- `keep_height` option (also in the editor): the card keeps the height of its default tab, and a
+  taller tab scrolls inside it, so switching tabs does not change the card's size.
+
 ### Fixed
 
 - A card given a fixed height (grid rows in a sections view) now keeps that height and scrolls its
   content inside, instead of spilling over the cards below. Cards with automatic height are
   unchanged.
+- When the card scrolls, only the tab's content moves: the header and the tabs stay in place, and a
+  newly opened tab starts at its top.
 
 ## [0.2.1] - 2026-11-22
 
