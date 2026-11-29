@@ -148,7 +148,6 @@ export class JblBarCard extends LitElement {
     this._timeouts.clear();
     this._heightObserver?.disconnect();
     this._observedCard = undefined;
-    this._lockPageScroll(false);
   }
 
   protected override shouldUpdate(changed: PropertyValues): boolean {
@@ -185,7 +184,6 @@ export class JblBarCard extends LitElement {
     if (this._tickWanted) this._startTick();
     else this._stopTick();
     this._keepHeight();
-    this._lockPageScroll(this._dialog !== undefined);
     this._rovingTabindex();
     if (this._dialog && !this._dialogFocused) {
       this._dialogFocused = true;
@@ -234,31 +232,6 @@ export class JblBarCard extends LitElement {
     if (this.hasAttribute("locked")) return;
     const height = this.renderRoot.querySelector("ha-card")?.getBoundingClientRect().height ?? 0;
     if (height > 0) this.style.setProperty("--jbl-locked-height", `${height}px`);
-  }
-
-  /**
-   * While the confirmation dialog is open the page behind it does not scroll, like Home
-   * Assistant's own dialogs: wheel, touch and scroll keys are stopped (the dialog itself has
-   * nothing to scroll). Space still presses a focused button.
-   */
-  private _scrollLocked = false;
-  private readonly _blockPageScroll = (event: Event): void => {
-    if (event instanceof KeyboardEvent) {
-      const target = event.composedPath()[0];
-      if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
-      if (event.key === " " && target instanceof HTMLElement && (target.tagName === "BUTTON" || target.hasAttribute("role"))) return;
-      if (!["PageUp", "PageDown", "Home", "End", " ", "ArrowUp", "ArrowDown"].includes(event.key)) return;
-    }
-    event.preventDefault();
-  };
-
-  private _lockPageScroll(lock: boolean): void {
-    if (lock === this._scrollLocked) return;
-    this._scrollLocked = lock;
-    for (const type of ["wheel", "touchmove", "keydown"]) {
-      if (lock) window.addEventListener(type, this._blockPageScroll, { capture: true, passive: false });
-      else window.removeEventListener(type, this._blockPageScroll, { capture: true });
-    }
   }
 
   /** Radio groups (role=radiogroup): only the checked radio is a Tab stop; arrows move (see _onKeydown). */
