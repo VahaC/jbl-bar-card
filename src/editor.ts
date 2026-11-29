@@ -117,7 +117,10 @@ export class JblBarCardEditor extends LitElement {
         name: "",
         title: t("editor.advanced"),
         flatten: true,
-        schema: [{ name: "recent", selector: { boolean: {} } }],
+        schema: [
+          { name: "logo", selector: { text: {} } },
+          { name: "recent", selector: { boolean: {} } },
+        ],
       },
     ];
   }

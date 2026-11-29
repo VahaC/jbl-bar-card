@@ -53,6 +53,7 @@ export function normalizeConfig(config: JblBarCardConfig, t: Translate = makeTra
     default_tab: defaultTab,
     compact: config.compact === true,
     keep_height: config.keep_height === true,
+    logo: typeof config.logo === "string" && config.logo.trim() ? config.logo.trim() : undefined,
     recent: config.recent === true,
     layouts,
   };

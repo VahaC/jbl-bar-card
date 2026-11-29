@@ -476,8 +476,12 @@ export const sharedStyles = css`
     padding: 7px 10px;
     min-width: 0;
     box-sizing: border-box;
-    /* The opened list follows the theme instead of the browser's white default. */
-    color-scheme: var(--dropdown-color-scheme, normal);
+    /* The opened list follows Home Assistant's dark/light mode, not the browser's white default. */
+    color-scheme: light;
+  }
+  :host([dark]) .field select,
+  :host([dark]) select.select {
+    color-scheme: dark;
   }
   .field select option,
   select.select option {
@@ -605,6 +609,18 @@ export const cardStyles = css`
     align-items: center;
     justify-content: center;
   }
+  /* A logo image from the config fills the badge. */
+  .badge-jbl.img {
+    background: none;
+    box-shadow: none;
+    overflow: hidden;
+  }
+  .badge-jbl img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   /* Vector lettering: stays sharp at any zoom or device pixel ratio. */
   .badge-jbl svg {
     display: block;
@@ -651,16 +667,17 @@ export const cardStyles = css`
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* Off: a plain button. Only an "on" bar gets the accent and the glow. */
   .power {
     width: 42px;
     height: 42px;
-    border-color: rgba(var(--jbl-accent-rgb), 0.55);
-    background: rgba(var(--jbl-accent-rgb), 0.14);
-    color: var(--jbl-accent);
-    box-shadow: 0 4px 16px rgba(var(--jbl-accent-rgb), 0.3);
+    color: var(--jbl-muted);
+    box-shadow: none;
   }
   .power:hover:not(:disabled) {
-    box-shadow: 0 6px 22px rgba(var(--jbl-accent-rgb), 0.5);
+    color: var(--jbl-accent);
+    border-color: rgba(var(--jbl-accent-rgb), 0.55);
+    box-shadow: 0 4px 14px rgba(var(--jbl-accent-rgb), 0.3);
   }
   .power.on {
     background: var(--jbl-accent-fill);

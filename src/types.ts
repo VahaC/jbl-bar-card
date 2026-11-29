@@ -135,6 +135,8 @@ export interface JblBarCardConfig {
    * of making the card taller or shorter when they are opened.
    */
   keep_height?: boolean;
+  /** Image URL (for example /local/jbl-logo.webp) shown in the header instead of the drawn JBL badge. */
+  logo?: string;
   /**
    * Show the recent timers/messages even when several JBL bars exist. Their buttons
    * (button.jbl_recent_*) are not tied to a device and belong to the first bar HA loaded.
@@ -153,6 +155,7 @@ export interface NormalizedConfig {
   default_tab: TabId;
   compact: boolean;
   keep_height: boolean;
+  logo?: string;
   recent: boolean;
   layouts: TabLayouts;
 }
