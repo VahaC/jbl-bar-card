@@ -206,6 +206,7 @@ entity: media_player.jbl_bar_9_1
 | `tabs`        | list    | `[home, sound, timers, system]`   | Tabs to show. |
 | `default_tab` | string  | `home`                            | Tab shown when the dashboard opens. |
 | `compact`     | boolean | `false`                           | Home only, without tabs. |
+| `keep_height` | boolean | `false`                           | Keep the card at the height of its default tab; the other tabs scroll inside it. |
 | `recent`      | boolean | `false`                           | Show the recent timers and messages even when you have several JBL bars. Those buttons belong to the first bar Home Assistant loaded, so turn this on only on that bar's card. |
 | `layouts`     | map     | the first layout of every tab     | Layout per tab, for example `layouts: {sound: mixer, system: health}`. See [Layouts](#layouts). |
 

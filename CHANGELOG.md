@@ -6,11 +6,39 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Support for JBL One bars through the [jbl_bar](https://github.com/SH1FT-W/jbl-bar) integration
+  (for example the Bar 1300MK2 / 1300XMK2): discovery and services, 0–100 volume with the bar's
+  step, Atmos level, rear speakers from their own devices, seven labelled EQ bands, PureVoice,
+  Tones, Bass boost and Moment keys, rear speaker status, usage, broadcast and sleep timer on the
+  System tab, Dolby Atmos in the header and a drawing of the lying subwoofer.
+- `keep_height` option (also in the editor): the card keeps the height of its default tab, and a
+  taller tab scrolls inside it, so switching tabs does not change the card's size.
+
 ### Changed
 
 - README: the card is now in the default HACS catalog, so installation starts with searching for
   **JBL Bar Card** in the Marketplace (Home Assistant 2026.11 and newer) or HACS. Adding it as a
   custom repository is kept as a fallback.
+- Confirmation dialog: its surface and blur come from the theme. It uses
+  `--card-popup-background` / `--card-popup-backdrop-filter` when the theme sets them, then the
+  theme's dialog surface (`--ha-dialog-surface-background` / `--ha-dialog-surface-backdrop-filter`).
+  Themes with neither keep the current opaque look.
+- Look: a glowing power button, hover shadows on the controls and the tabs, a sharper JBL badge,
+  and an empty volume track while the bar is off. The sleep timer and the seven EQ bands fit on
+  one row.
+
+### Fixed
+
+- A card given a fixed height (grid rows in a sections view) now keeps that height and scrolls its
+  content inside, instead of spilling over the cards below. Cards with automatic height are
+  unchanged.
+- When the card scrolls, only the tab's content moves: the header and the tabs stay in place, and a
+  newly opened tab starts at its top. Nothing scrolls sideways, and glows near the card's edge are
+  not cut off.
+- The page behind the confirmation dialog no longer scrolls (mouse wheel, touch and scroll keys),
+  like Home Assistant's own dialogs.
 
 ## [0.2.1] - 2026-11-22
 
