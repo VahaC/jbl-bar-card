@@ -15,6 +15,8 @@ All notable changes to this project are documented here. The format follows
   System tab, Dolby Atmos in the header and a drawing of the lying subwoofer.
 - `keep_height` option (also in the editor): the card keeps the height of its default tab, and a
   taller tab scrolls inside it, so switching tabs does not change the card's size.
+- `logo` option (also in the editor, under Advanced): an image URL shown in the header instead of
+  the drawn JBL badge, for example the logo from the box or the JBL app.
 
 ### Changed
 
@@ -27,10 +29,10 @@ All notable changes to this project are documented here. The format follows
   Themes with neither keep the current opaque look.
 - Confirmation dialog: the card behind it is no longer dimmed, so it looks like the other
   pop-ups on the dashboard.
-- Lists (sound presets, timer durations): the opened list follows the theme instead of opening
-  white on a dark theme. It uses `--dropdown-background-color`, `--dropdown-text-color` and
-  `--dropdown-color-scheme` when the theme sets them, then the theme's background and text colours.
-- Look: a glowing power button, hover shadows on the controls and the tabs, a sharper JBL badge,
+- Lists (sound presets, timer durations): the opened list follows Home Assistant's dark or light
+  mode instead of opening white on a dark theme, with the theme's background and text colours
+  (`--dropdown-background-color` / `--dropdown-text-color` when the theme sets them).
+- Look: a power button that glows only while the bar is on (plain while it is off), hover shadows on the controls and the tabs, a sharper JBL badge,
   and an empty volume track while the bar is off. The sleep timer and the seven EQ bands fit on
   one row.
 
