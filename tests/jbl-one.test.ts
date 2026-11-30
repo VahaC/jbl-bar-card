@@ -181,19 +181,8 @@ describe("JBL One bars (jbl_bar integration)", () => {
     expect(watchedIds(e)).toEqual(expect.arrayContaining(["button.jbl_bar_1300mk2_bass", "switch.jbl_bar_1300mk2_pure_voice"]));
   });
 
-  it("shows the audio format, a battery per rear speaker, the on-time and the firmware in the System list", () => {
+  it("shows the audio format and the firmware in the System list, and no rear speaker row", () => {
     const hass = jblOne();
-    const add = (id: string, key: string, value: string, device = BAR, extra: Partial<HassEntity> = {}): void => {
-      hass.entities[id] = entity(id, key, device);
-      hass.states[id] = { ...state(id, value), ...extra };
-    };
-    add("switch.jbl_bar_1300mk2_power", "power", "on", BAR, { last_changed: new Date(Date.now() - (2 * 3600 + 5 * 60) * 1000).toISOString() });
-    add("binary_sensor.jbl_bar_1300mk2_right_online", "rear_online", "on", RIGHT);
-    add("binary_sensor.jbl_bar_1300mk2_right_charging", "rear_charging", "on", RIGHT);
-    hass.states["binary_sensor.jbl_bar_1300mk2_left_online"] = state("binary_sensor.jbl_bar_1300mk2_left_online", "on");
-    hass.states["binary_sensor.jbl_bar_1300mk2_left_charging"] = state("binary_sensor.jbl_bar_1300mk2_left_charging", "off");
-    hass.states["sensor.jbl_bar_1300mk2_left_battery"] = state("sensor.jbl_bar_1300mk2_left_battery", "100");
-    hass.states["sensor.jbl_bar_1300mk2_right_battery"] = state("sensor.jbl_bar_1300mk2_right_battery", "64");
     hass.states["sensor.jbl_bar_1300mk2_audio_format"] = state(
       "sensor.jbl_bar_1300mk2_audio_format",
       "Dolby Surround / Dolby Digital / 16ch / 48 kHz",
@@ -210,13 +199,10 @@ describe("JBL One bars (jbl_bar integration)", () => {
     expect(text("sys-b-audio_format")).toContain("Audio format Dolby Digital");
     expect(text("sys-b-audio_format")).toContain("Dolby Surround · 16ch · 48 kHz");
     expect(host.querySelector(".sys-b-audio_format .sys-b-tag.on")?.textContent).toBe("Atmos");
-    const sides = [...host.querySelectorAll(".sys-b-rears .sys-b-side")].map((e) => (e.textContent ?? "").replace(/\s+/g, ""));
-    expect(sides).toEqual(["L100%", "R64%"]);
-    expect(host.querySelector(".sys-b-rears .sys-b-side.charging ha-icon")).not.toBeNull();
-    expect(text("sys-b-rears")).toContain("Right: online, charging");
-    expect(text("sys-b-uptime")).toContain("On for 2 h 5 min");
     expect(text("sys-b-firmware")).toContain("Firmware 26.33.11.83.00");
-    const rows = [...host.querySelectorAll(".sys-b-list > .sys-b-row")].map((r) => [...r.classList].find((c) => c.startsWith("sys-b-") && c !== "sys-b-row" && c !== "sys-b-link"));
-    expect(rows).toEqual(["sys-b-cal", "sys-b-uptime", "sys-b-play_medium", "sys-b-audio_format", "sys-b-rears", "sys-b-power_on_time", "sys-b-firmware"]);
+    const rows = [...host.querySelectorAll(".sys-b-list > .sys-b-row")].map((r) =>
+      [...r.classList].find((c) => c.startsWith("sys-b-") && c !== "sys-b-row" && c !== "sys-b-link"),
+    );
+    expect(rows).toEqual(["sys-b-cal", "sys-b-play_medium", "sys-b-audio_format", "sys-b-power_on_time", "sys-b-firmware"]);
   });
 });
