@@ -13,7 +13,16 @@ import type { SysAction, SysMetric, SystemModel, Tone } from "../system-model";
 
 /** Metrics drawn as ring gauges; the rest become list rows. */
 const GAUGE_KEYS: ReadonlyArray<SysMetric["key"]> = ["cpu", "memory", "temperature"];
-const ROW_KEYS: ReadonlyArray<SysMetric["key"]> = ["wifi", "uptime", "mode_after_standby"];
+const ROW_KEYS: ReadonlyArray<SysMetric["key"]> = [
+  "wifi",
+  "uptime",
+  "mode_after_standby",
+  "play_medium",
+  "audio_format",
+  "power_on_time",
+  "playback_time",
+  "firmware",
+];
 
 /** Id of the restart hint (unique inside one card's shadow root). */
 const RESTART_HINT_ID = "sys-b-restart-hint";
@@ -262,10 +271,16 @@ function renderMetricRow(ctx: TabContext, m: SysMetric): TemplateResult {
       tone: m.key === "wifi" ? (m.tone ?? "neutral") : "neutral",
       title: m.label,
       sub: m.sub,
-      trailing: html`<span class="sys-b-value">${m.value}</span>`,
+      trailing: html`<span class="sys-b-value">${metricValue(m)}</span>`,
       live: false,
     })}
   </button>`;
+}
+
+/** Value of a metric row, with an optional status tag. */
+function metricValue(m: SysMetric): TemplateResult | string {
+  const tag = m.tag ? html`<span class="sys-b-tag ${m.tag.on ? "on" : ""}">${m.tag.text}</span>` : nothing;
+  return m.tag ? html`${m.value}${tag}` : m.value;
 }
 
 function renderHidden(ctx: TabContext, model: SystemModel): TemplateResult | typeof nothing {
@@ -573,6 +588,22 @@ export const systemListStyles = css`
     background: var(--jbl-error);
   }
 
+  .sys-b .sys-b-tag {
+    margin-inline-start: 6px;
+    padding: 1px 7px;
+    border-radius: 9px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    border: 1px solid var(--divider-color);
+    color: var(--secondary-text-color);
+    opacity: 0.75;
+    vertical-align: middle;
+  }
+  .sys-b .sys-b-tag.on {
+    border-color: var(--jbl-accent, var(--primary-color));
+    color: var(--jbl-accent, var(--primary-color));
+    opacity: 1;
+  }
   .sys-b .sys-b-value {
     font-size: 0.9rem;
     color: var(--jbl-muted);

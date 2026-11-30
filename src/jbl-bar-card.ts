@@ -2,7 +2,8 @@ import { LitElement, html, nothing } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 import { CARD_TAG, EDITOR_TAG, normalizeConfig, pageTranslate } from "./config";
-import { DOMAIN, discover, findBars, lookupBandIndexes, resolveBar, watchedIds } from "./discovery";
+import { IMAGES } from "./assets";
+import { PLATFORMS, discover, findBars, lookupBandIndexes, resolveBar, watchedIds } from "./discovery";
 import { formatDuration, formatNumber, formatTime } from "./format";
 import { dictionary, langOf, makeTranslate } from "./i18n";
 import type { Lang } from "./i18n";
@@ -92,6 +93,9 @@ export class JblBarCard extends LitElement {
   /** The element focused when the dialog opened, to give focus back on close. */
   private _dialogOpener?: HTMLElement;
   private _dialogFocused = false;
+  /** keep_height: follows the default tab's height while it shows (its content can still grow). */
+  private _heightObserver?: ResizeObserver;
+  private _observedCard?: Element;
 
   /* ---------------- Lovelace API ---------------- */
 
@@ -143,6 +147,8 @@ export class JblBarCard extends LitElement {
     this._stopTick();
     for (const t of this._timeouts) clearTimeout(t);
     this._timeouts.clear();
+    this._heightObserver?.disconnect();
+    this._observedCard = undefined;
   }
 
   protected override shouldUpdate(changed: PropertyValues): boolean {
@@ -170,9 +176,15 @@ export class JblBarCard extends LitElement {
     if (changed.has("hass")) this.toggleAttribute("dark", this.hass?.themes?.darkMode === true);
   }
 
-  protected override updated(): void {
+  protected override updated(changed: PropertyValues): void {
+    // A newly opened tab starts at its top.
+    if (changed.has("_tab")) {
+      const content = this.renderRoot.querySelector(".content");
+      if (content) content.scrollTop = 0;
+    }
     if (this._tickWanted) this._startTick();
     else this._stopTick();
+    this._keepHeight();
     this._rovingTabindex();
     if (this._dialog && !this._dialogFocused) {
       this._dialogFocused = true;
@@ -182,6 +194,45 @@ export class JblBarCard extends LitElement {
       // The dialog is centred on the card: on a tall card it may sit outside the viewport.
       dialog?.scrollIntoView?.({ block: "nearest" });
     }
+  }
+
+  /**
+   * keep_height: on the default tab the card takes its natural height, which is remembered; on the
+   * other tabs the card keeps that height and their content scrolls inside it (see .content).
+   */
+  private _keepHeight(): void {
+    const config = this._config;
+    if (!config?.keep_height || config.compact) {
+      this.removeAttribute("locked");
+      this._heightObserver?.disconnect();
+      this._observedCard = undefined;
+      return;
+    }
+    const tab = config.tabs.includes(this._tab) ? this._tab : (config.tabs[0] ?? "home");
+    if (tab === config.default_tab) {
+      this.removeAttribute("locked");
+      // Measured from a ResizeObserver, which reports the settled size: right after a render the
+      // tab's nested content may not be laid out yet (e.g. still loading, or coming back to it).
+      if (typeof ResizeObserver === "undefined") {
+        this._measureHeight();
+        return;
+      }
+      const card = this.renderRoot.querySelector("ha-card");
+      if (card && card !== this._observedCard) {
+        this._heightObserver ??= new ResizeObserver(() => this._measureHeight());
+        this._heightObserver.disconnect();
+        this._heightObserver.observe(card);
+        this._observedCard = card;
+      }
+    } else if (this.style.getPropertyValue("--jbl-locked-height")) {
+      this.setAttribute("locked", "");
+    }
+  }
+
+  private _measureHeight(): void {
+    if (this.hasAttribute("locked")) return;
+    const height = this.renderRoot.querySelector("ha-card")?.getBoundingClientRect().height ?? 0;
+    if (height > 0) this.style.setProperty("--jbl-locked-height", `${height}px`);
   }
 
   /** Radio groups (role=radiogroup): only the checked radio is a Tab stop; arrows move (see _onKeydown). */
@@ -239,7 +290,7 @@ export class JblBarCard extends LitElement {
     ]
       .map((id) => (hass.states[id] ? "1" : "0"))
       .join("");
-    const key = [hass.entities, mediaPlayer, this._config?.recent, this._bandHints, fixed];
+    const key = [hass.entities, hass.devices, mediaPlayer, this._config?.recent, this._bandHints, fixed];
     if (this._discovered && this._discoveryKey?.every((v, i) => v === key[i])) return this._discovered;
     const entities = discover(hass, mediaPlayer, {
       bandHints: this._bandHints,
@@ -424,7 +475,13 @@ export class JblBarCard extends LitElement {
       action: typeof running?.attributes.action === "string" ? running.attributes.action : null,
       source: typeof running?.attributes.source === "string" ? running.attributes.source : null,
     };
-    const services = new JblServices(hass, entities.media_player);
+    const services = new JblServices(
+      hass,
+      entities.media_player,
+      entities.volumeMax,
+      entities.cycles,
+      () => this.hass ?? hass,
+    );
     return {
       hass,
       config,
@@ -517,7 +574,7 @@ export class JblBarCard extends LitElement {
    */
   private _isJblBar(hass: HomeAssistant, mediaPlayer: string): boolean {
     const entry = hass.entities?.[mediaPlayer];
-    if (entry) return !entry.platform || entry.platform === DOMAIN;
+    if (entry) return !entry.platform || PLATFORMS.includes(entry.platform);
     // No registry loaded at all (very old frontends): trust the configured id.
     return !hass.entities || Object.keys(hass.entities).length === 0;
   }
@@ -568,6 +625,7 @@ export class JblBarCard extends LitElement {
     else if (soundMode === "standard" || smart === "off") parts.push(t("header.mode_standard"));
     const format = ctx.stateOf(ctx.entities.audio_format)?.state;
     if (format && !isBlankState(format)) parts.push(format);
+    else if (ctx.stateOf(ctx.entities.atmos_active)?.state === "on") parts.push("Dolby Atmos");
     return parts.join(" · ");
   }
 
@@ -578,7 +636,11 @@ export class JblBarCard extends LitElement {
     const power = powerToggle(ctx);
     return html`
       <div class="header">
-        <div class="badge-jbl" aria-hidden="true">JBL</div>
+        ${this._config?.logo !== "none"
+          ? html`<div class="badge-jbl img" aria-hidden="true"><img src=${this._config?.logo ?? IMAGES.jblLogo} alt="" /></div>`
+          : html`<div class="badge-jbl" aria-hidden="true">
+              <svg viewBox="0 0 30 14"><text x="15" y="12" text-anchor="middle" textLength="29" lengthAdjust="spacingAndGlyphs">JBL</text></svg>
+            </div>`}
         <button type="button" class="titles" title=${t("header.details")} @click=${() => ctx.moreInfo(mediaPlayer)}>
           <span class="name">${this._deviceName(ctx)}</span>
           <span class="subtitle">${this._subtitle(ctx)}</span>
@@ -727,12 +789,12 @@ if (!window.customCards.some((card) => card.type === CARD_TAG)) {
   window.customCards.push({
     type: CARD_TAG,
     name: "JBL Bar Card",
-    description: "Control a JBL Bar 9.1: source, volume, sound, timers, display messages and system status.",
+    description: "Control a JBL Bar 9.1 or a JBL One bar (e.g. Bar 1300MK2): source, volume, sound, timers, display messages and system status.",
     preview: true,
     documentationURL: "https://github.com/VahaC/jbl-bar-card",
     getEntitySuggestion: (hass, entityId) => {
       const entry = (hass as HomeAssistant | undefined)?.entities?.[entityId];
-      return entry?.platform === DOMAIN && entityId.startsWith("media_player.")
+      return entry?.platform !== undefined && PLATFORMS.includes(entry.platform) && entityId.startsWith("media_player.")
         ? { config: { type: `custom:${CARD_TAG}`, entity: entityId } }
         : null;
     },

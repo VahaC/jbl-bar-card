@@ -127,6 +127,24 @@ The default `list` layout:
 - No YAML packages, scripts or helpers: the card calls the integration's services
   (`jbl_bar_91.timer_start`, `jbl_bar_91.display_message`, ...) and the entities directly.
 
+### JBL One bars (Bar 1300MK2 / 1300XMK2 and similar)
+
+The card also works with bars set up through the **JBL Bar** integration (`jbl_bar`,
+[SH1FT-W/jbl-bar](https://github.com/SH1FT-W/jbl-bar)), which talks to the JBL One app API.
+Pick the bar's `media_player` as `entity`; the rest is found from the device and its rear
+speakers. What changes on these bars:
+
+- Volume is shown and set on the bar's 0–100 scale, in the bar's own step.
+- Atmos height uses the "next level" key and the Atmos level sensor; the card presses the key until
+  the bar reports the level you picked.
+- Rear speakers (battery, docked, online, charging) come from their own devices.
+- All seven Front EQ bands are shown with their frequency.
+- Home also shows PureVoice, Tones, Bass boost, Moment and Deep sleep; Sound adds Broadcast and the
+  sleep timer; System shows where the bar plays from, the audio format, the usage counters and the
+  firmware.
+- The subwoofer picture is the rounded sub that lies on its side.
+- Timers, display messages and the other Bar 9.1 remote features are not available on these bars.
+
 ## Installation
 
 ### Marketplace or HACS (recommended)
@@ -189,6 +207,8 @@ entity: media_player.jbl_bar_9_1
 | `tabs`        | list    | `[home, sound, timers, system]`   | Tabs to show. |
 | `default_tab` | string  | `home`                            | Tab shown when the dashboard opens. |
 | `compact`     | boolean | `false`                           | Home only, without tabs. |
+| `keep_height` | boolean | `false`                           | Keep the card at the height of its default tab; the other tabs scroll inside it. |
+| `logo`        | string  | JBL logo (ships with the card)    | Image URL (for example `/local/jbl-logo.webp`) shown in the header instead of the bundled JBL logo; `none` shows the drawn JBL badge. |
 | `recent`      | boolean | `false`                           | Show the recent timers and messages even when you have several JBL bars. Those buttons belong to the first bar Home Assistant loaded, so turn this on only on that bar's card. |
 | `layouts`     | map     | the first layout of every tab     | Layout per tab, for example `layouts: {sound: mixer, system: health}`. See [Layouts](#layouts). |
 

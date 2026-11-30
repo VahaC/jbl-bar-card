@@ -36,6 +36,7 @@ export function cleanConfig(config: JblBarCardConfig): JblBarCardConfig {
     if (value === undefined || value === "" || value === null) delete out[key];
   }
   if (out.compact === false) delete out.compact;
+  if (out.keep_height === false) delete out.keep_height;
   if (out.layouts && typeof out.layouts === "object") {
     // Keep only layouts that differ from the tab's default (its first layout).
     const layouts = Object.fromEntries(
@@ -95,6 +96,7 @@ export class JblBarCardEditor extends LitElement {
         : [
             { name: "tabs", selector: { select: { multiple: true, mode: "list", options: tabOptions } } },
             { name: "default_tab", selector: { select: { mode: "dropdown", options: defaultOptions } } },
+            { name: "keep_height", selector: { boolean: {} } },
           ]),
       {
         type: "expandable",
@@ -115,7 +117,10 @@ export class JblBarCardEditor extends LitElement {
         name: "",
         title: t("editor.advanced"),
         flatten: true,
-        schema: [{ name: "recent", selector: { boolean: {} } }],
+        schema: [
+          { name: "logo", selector: { text: {} } },
+          { name: "recent", selector: { boolean: {} } },
+        ],
       },
     ];
   }
@@ -188,6 +193,15 @@ export class JblBarCardEditor extends LitElement {
           @change=${(ev: Event) => this._update({ compact: (ev.target as HTMLInputElement).checked })}
         />${t("editor.compact")}</label
       >
+      ${data.compact
+        ? nothing
+        : html`<label class="check"
+            ><input
+              type="checkbox"
+              .checked=${data.keep_height === true}
+              @change=${(ev: Event) => this._update({ keep_height: (ev.target as HTMLInputElement).checked })}
+            />${t("editor.keep_height")}</label
+          >`}
       ${data.compact
         ? nothing
         : html`<fieldset>

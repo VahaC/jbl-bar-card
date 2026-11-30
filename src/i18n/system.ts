@@ -6,6 +6,12 @@ import type { TabStrings } from "./index";
  */
 export const strings: TabStrings = {
   en: {
+    audio_format: "Audio format",
+    firmware: "Firmware",
+    play_medium: "Playing from",
+    power_on_time: "Powered on",
+    playback_time: "Played",
+    hours: "{value} h",
     empty: "This soundbar reports no system information.",
     status: "Status",
     percent: "{value}%",
@@ -89,6 +95,12 @@ export const strings: TabStrings = {
     "restart.confirm": "Restart",
   },
   uk: {
+    audio_format: "Формат аудіо",
+    firmware: "Прошивка",
+    play_medium: "Грає з",
+    power_on_time: "Увімкнено",
+    playback_time: "Відтворено",
+    hours: "{value} год",
     empty: "Цей саундбар не передає системної інформації.",
     status: "Стан",
     percent: "{value}%",
@@ -172,6 +184,12 @@ export const strings: TabStrings = {
     "restart.confirm": "Перезапустити",
   },
   fr: {
+    audio_format: "Format audio",
+    firmware: "Micrologiciel",
+    play_medium: "Lecture depuis",
+    power_on_time: "Allumée",
+    playback_time: "Lecture",
+    hours: "{value} h",
     empty: "Cette barre de son ne transmet aucune information système.",
     status: "État",
     percent: "{value} %",
