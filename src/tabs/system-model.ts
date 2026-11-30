@@ -3,6 +3,8 @@
 // differ in how they look.
 import { numericState } from "../format";
 import { LOW_BATTERY, isBlankState as isBlank } from "../state";
+import { batteryIcon } from "./home-model";
+import { JBL_ONE_DOMAIN } from "../discovery";
 import type { TabContext } from "../types";
 import { SYSTEM_KEYS, calibrationPhase, uptimeSeconds, wifiQuality } from "./system";
 import type { CalibrationKind } from "./system";
@@ -31,7 +33,19 @@ export interface SysAction {
 }
 
 export interface SysMetric {
-  key: "cpu" | "memory" | "temperature" | "wifi" | "uptime" | "mode_after_standby" | "play_medium" | "rears" | "power_on_time" | "playback_time";
+  key:
+    | "cpu"
+    | "memory"
+    | "temperature"
+    | "wifi"
+    | "uptime"
+    | "mode_after_standby"
+    | "play_medium"
+    | "audio_format"
+    | "rears"
+    | "power_on_time"
+    | "playback_time"
+    | "firmware";
   entity: string;
   icon: string;
   label: string;
@@ -45,6 +59,10 @@ export interface SysMetric {
   tone?: Tone;
   sub?: string;
   title?: string;
+  /** Small status tag next to the value ("Atmos": lit when active). */
+  tag?: { text: string; on: boolean };
+  /** Rear speakers: one battery per side, for layouts that draw them as icons. */
+  sides?: { side: "left" | "right"; short: string; text: string; level?: number; charging: boolean; low: boolean; icon: string }[];
 }
 
 export interface SysBattery {
@@ -253,6 +271,21 @@ export function systemModel(ctx: TabContext): SystemModel {
       value: seconds === undefined ? unknown : formatUptime(ctx, seconds),
       number: seconds,
     });
+  } else if (entities.power && ctx.stateOf(entities.power)?.state === "on") {
+    // No uptime sensor (JBL One bars): time since the soundbar last turned on, as Home Assistant saw it.
+    const since = Date.parse(ctx.stateOf(entities.power)!.last_changed ?? "");
+    if (Number.isFinite(since)) {
+      const seconds = Math.max(0, (Date.now() - since) / 1000);
+      metrics.push({
+        key: "uptime",
+        entity: entities.power,
+        icon: "mdi:timer-outline",
+        label: t("system.on_for"),
+        value: formatUptime(ctx, seconds),
+        number: seconds,
+        title: t("system.on_for_hint"),
+      });
+    }
   }
   if (entities.mode_after_standby) {
     const state = ctx.stateOf(entities.mode_after_standby)?.state;
@@ -275,6 +308,29 @@ export function systemModel(ctx: TabContext): SystemModel {
       value: isBlank(state) ? unknown : state!,
     });
   }
+  // JBL One bars report long formats ("Dolby Surround / Dolby Digital / 16ch / 48 kHz") that the
+  // header cuts off on a phone; the Bar 9.1's short ones ("PCM 2.0") fit in the header.
+  const jblOne = entities.platform === JBL_ONE_DOMAIN;
+  if (jblOne && entities.audio_format) {
+    const state = ctx.stateOf(entities.audio_format)?.state;
+    const parts = isBlank(state) ? [] : state!.split("/").map((p) => p.trim()).filter(Boolean);
+    // "Dolby Surround / Dolby Digital / 16ch / 48 kHz": the codec is the last part that is not channels or rate.
+    const isDetail = (p: string): boolean => /^\d+(\.\d+)?\s*(ch|k?hz|bit)$/i.test(p);
+    const codecIndex = parts.map(isDetail).lastIndexOf(false);
+    const codec = codecIndex >= 0 ? parts[codecIndex] : parts[0];
+    const rest = parts.filter((_, i) => i !== (codecIndex >= 0 ? codecIndex : 0));
+    const atmos = ctx.stateOf(entities.atmos_active)?.state;
+    metrics.push({
+      key: "audio_format",
+      entity: entities.audio_format,
+      icon: "mdi:surround-sound-5-1",
+      label: t("system.audio_format"),
+      value: codec ?? unknown,
+      sub: rest.length ? rest.join(" · ") : undefined,
+      title: isBlank(state) ? undefined : state,
+      tag: atmos === "on" || atmos === "off" ? { text: "Atmos", on: atmos === "on" } : undefined,
+    });
+  }
   const rearIds = (side: "left" | "right") => ({ online: entities[`rear_online_${side}`], charging: entities[`rear_charging_${side}`] });
   const rearStatus = (side: "left" | "right"): string | undefined => {
     const ids = rearIds(side);
@@ -287,13 +343,31 @@ export function systemModel(ctx: TabContext): SystemModel {
   const rears = [rearStatus("left"), rearStatus("right")].filter((s): s is string => Boolean(s));
   if (rears.length) {
     const offline = (["left", "right"] as const).some((side) => ctx.stateOf(rearIds(side).online)?.state === "off");
+    const charging = (side: "left" | "right"): boolean => ctx.stateOf(rearIds(side).charging)?.state === "on";
+    const sides = batteries.map((b) => ({
+      side: b.side,
+      short: t(`system.rear_${b.side}_short`),
+      text: b.level === undefined ? unknown : t("system.percent", { value: ctx.formatNumber(Math.round(b.level)) }),
+      level: b.level,
+      charging: charging(b.side),
+      low: b.low,
+      icon: batteryIcon(b.level, charging(b.side)),
+    }));
+    const allOnline = (["left", "right"] as const).every((side) => {
+      const ids = rearIds(side);
+      return !ids.online || ctx.stateOf(ids.online)?.state === "on";
+    });
+    const status = allOnline && !sides.some((s) => s.charging) ? t("system.rears_all_online") : rears.join(" · ");
+    const levels = sides.map((s) => `${s.short} ${s.text}`).join(" · ");
     metrics.push({
       key: "rears",
       entity: (entities.rear_online_left ?? entities.rear_online_right ?? entities.rear_charging_left ?? entities.rear_charging_right)!,
       icon: "mdi:speaker-wireless",
       label: t("system.rears"),
-      value: rears.join(" · "),
+      value: sides.length ? levels : rears.join(" · "),
+      sub: sides.length ? status : undefined,
       tone: offline ? "warn" : "ok",
+      sides: sides.length ? sides : undefined,
     });
   }
   const hours = (key: "power_on_time" | "playback_time", icon: string): void => {
@@ -311,6 +385,18 @@ export function systemModel(ctx: TabContext): SystemModel {
   };
   hours("power_on_time", "mdi:power-plug-outline");
   hours("playback_time", "mdi:music-circle-outline");
+  // JBL One bars only: the jbl_bar integration puts the firmware on the device and has no sensor for it.
+  const deviceId = entities.device_id ?? ctx.hass.entities?.[entities.media_player]?.device_id;
+  const firmware = jblOne && deviceId ? ctx.hass.devices?.[deviceId]?.sw_version : undefined;
+  if (firmware) {
+    metrics.push({
+      key: "firmware",
+      entity: entities.media_player,
+      icon: "mdi:chip",
+      label: t("system.firmware"),
+      value: firmware,
+    });
+  }
   const hiddenMetrics = [
     entities.wifi_signal ? undefined : t("system.wifi_signal"),
     entities.uptime ? undefined : t("system.uptime"),
