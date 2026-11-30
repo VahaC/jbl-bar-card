@@ -3,7 +3,6 @@
 // differ in how they look.
 import { numericState } from "../format";
 import { LOW_BATTERY, isBlankState as isBlank } from "../state";
-import { batteryIcon } from "./home-model";
 import { JBL_ONE_DOMAIN } from "../discovery";
 import type { TabContext } from "../types";
 import { SYSTEM_KEYS, calibrationPhase, uptimeSeconds, wifiQuality } from "./system";
@@ -42,7 +41,6 @@ export interface SysMetric {
     | "mode_after_standby"
     | "play_medium"
     | "audio_format"
-    | "rears"
     | "power_on_time"
     | "playback_time"
     | "firmware";
@@ -61,8 +59,6 @@ export interface SysMetric {
   title?: string;
   /** Small status tag next to the value ("Atmos": lit when active). */
   tag?: { text: string; on: boolean };
-  /** Rear speakers: one battery per side, for layouts that draw them as icons. */
-  sides?: { side: "left" | "right"; short: string; text: string; level?: number; charging: boolean; low: boolean; icon: string }[];
 }
 
 export interface SysBattery {
@@ -271,21 +267,6 @@ export function systemModel(ctx: TabContext): SystemModel {
       value: seconds === undefined ? unknown : formatUptime(ctx, seconds),
       number: seconds,
     });
-  } else if (entities.power && ctx.stateOf(entities.power)?.state === "on") {
-    // No uptime sensor (JBL One bars): time since the soundbar last turned on, as Home Assistant saw it.
-    const since = Date.parse(ctx.stateOf(entities.power)!.last_changed ?? "");
-    if (Number.isFinite(since)) {
-      const seconds = Math.max(0, (Date.now() - since) / 1000);
-      metrics.push({
-        key: "uptime",
-        entity: entities.power,
-        icon: "mdi:timer-outline",
-        label: t("system.on_for"),
-        value: formatUptime(ctx, seconds),
-        number: seconds,
-        title: t("system.on_for_hint"),
-      });
-    }
   }
   if (entities.mode_after_standby) {
     const state = ctx.stateOf(entities.mode_after_standby)?.state;
@@ -329,45 +310,6 @@ export function systemModel(ctx: TabContext): SystemModel {
       sub: rest.length ? rest.join(" · ") : undefined,
       title: isBlank(state) ? undefined : state,
       tag: atmos === "on" || atmos === "off" ? { text: "Atmos", on: atmos === "on" } : undefined,
-    });
-  }
-  const rearIds = (side: "left" | "right") => ({ online: entities[`rear_online_${side}`], charging: entities[`rear_charging_${side}`] });
-  const rearStatus = (side: "left" | "right"): string | undefined => {
-    const ids = rearIds(side);
-    if (!ids.online && !ids.charging) return undefined;
-    const online = ctx.stateOf(ids.online)?.state;
-    const parts = [online === "on" ? t("system.rear_online") : online === "off" ? t("system.rear_offline") : unknown];
-    if (ctx.stateOf(ids.charging)?.state === "on") parts.push(t("system.rear_charging"));
-    return `${t(`system.rear_${side}`)}: ${parts.join(", ")}`;
-  };
-  const rears = [rearStatus("left"), rearStatus("right")].filter((s): s is string => Boolean(s));
-  if (rears.length) {
-    const offline = (["left", "right"] as const).some((side) => ctx.stateOf(rearIds(side).online)?.state === "off");
-    const charging = (side: "left" | "right"): boolean => ctx.stateOf(rearIds(side).charging)?.state === "on";
-    const sides = batteries.map((b) => ({
-      side: b.side,
-      short: t(`system.rear_${b.side}_short`),
-      text: b.level === undefined ? unknown : t("system.percent", { value: ctx.formatNumber(Math.round(b.level)) }),
-      level: b.level,
-      charging: charging(b.side),
-      low: b.low,
-      icon: batteryIcon(b.level, charging(b.side)),
-    }));
-    const allOnline = (["left", "right"] as const).every((side) => {
-      const ids = rearIds(side);
-      return !ids.online || ctx.stateOf(ids.online)?.state === "on";
-    });
-    const status = allOnline && !sides.some((s) => s.charging) ? t("system.rears_all_online") : rears.join(" · ");
-    const levels = sides.map((s) => `${s.short} ${s.text}`).join(" · ");
-    metrics.push({
-      key: "rears",
-      entity: (entities.rear_online_left ?? entities.rear_online_right ?? entities.rear_charging_left ?? entities.rear_charging_right)!,
-      icon: "mdi:speaker-wireless",
-      label: t("system.rears"),
-      value: sides.length ? levels : rears.join(" · "),
-      sub: sides.length ? status : undefined,
-      tone: offline ? "warn" : "ok",
-      sides: sides.length ? sides : undefined,
     });
   }
   const hours = (key: "power_on_time" | "playback_time", icon: string): void => {
