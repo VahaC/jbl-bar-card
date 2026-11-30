@@ -6,6 +6,13 @@ import type { TabStrings } from "./index";
  */
 export const strings: TabStrings = {
   en: {
+    audio_format: "Audio format",
+    firmware: "Firmware",
+    on_for: "On for",
+    on_for_hint: "Since the soundbar last turned on (counts again after Home Assistant restarts)",
+    rears_all_online: "Both online",
+    rear_left_short: "L",
+    rear_right_short: "R",
     play_medium: "Playing from",
     rears: "Rear speakers",
     rear_left: "Left",
@@ -99,6 +106,13 @@ export const strings: TabStrings = {
     "restart.confirm": "Restart",
   },
   uk: {
+    audio_format: "Формат аудіо",
+    firmware: "Прошивка",
+    on_for: "Увімкнена",
+    on_for_hint: "Відколи саундбар востаннє увімкнувся (лічба починається знову після перезапуску Home Assistant)",
+    rears_all_online: "Обидві на зв'язку",
+    rear_left_short: "Л",
+    rear_right_short: "П",
     play_medium: "Грає з",
     rears: "Задні колонки",
     rear_left: "Ліва",
@@ -192,6 +206,13 @@ export const strings: TabStrings = {
     "restart.confirm": "Перезапустити",
   },
   fr: {
+    audio_format: "Format audio",
+    firmware: "Micrologiciel",
+    on_for: "Allumée depuis",
+    on_for_hint: "Depuis le dernier allumage de la barre (repart de zéro au redémarrage de Home Assistant)",
+    rears_all_online: "Les deux en ligne",
+    rear_left_short: "G",
+    rear_right_short: "D",
     play_medium: "Lecture depuis",
     rears: "Enceintes arrière",
     rear_left: "Gauche",
