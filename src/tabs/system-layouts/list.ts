@@ -19,7 +19,6 @@ const ROW_KEYS: ReadonlyArray<SysMetric["key"]> = [
   "mode_after_standby",
   "play_medium",
   "audio_format",
-  "rears",
   "power_on_time",
   "playback_time",
   "firmware",
@@ -278,18 +277,9 @@ function renderMetricRow(ctx: TabContext, m: SysMetric): TemplateResult {
   </button>`;
 }
 
-/** Value of a metric row: battery icons per rear speaker, and an optional status tag. */
+/** Value of a metric row, with an optional status tag. */
 function metricValue(m: SysMetric): TemplateResult | string {
   const tag = m.tag ? html`<span class="sys-b-tag ${m.tag.on ? "on" : ""}">${m.tag.text}</span>` : nothing;
-  if (m.sides?.length) {
-    return html`<span class="sys-b-sides">
-      ${m.sides.map(
-        (s) => html`<span class="sys-b-side ${s.low ? "low" : ""} ${s.charging ? "charging" : ""}">
-          <span class="sys-b-side-name">${s.short}</span><ha-icon .icon=${s.icon}></ha-icon>${s.text}
-        </span>`,
-      )}
-    </span>`;
-  }
   return m.tag ? html`${m.value}${tag}` : m.value;
 }
 
@@ -613,30 +603,6 @@ export const systemListStyles = css`
     border-color: var(--jbl-accent, var(--primary-color));
     color: var(--jbl-accent, var(--primary-color));
     opacity: 1;
-  }
-  .sys-b .sys-b-sides {
-    display: inline-flex;
-    gap: 10px;
-    align-items: center;
-  }
-  .sys-b .sys-b-side {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-  }
-  .sys-b .sys-b-side ha-icon {
-    --mdc-icon-size: 16px;
-    color: var(--success-color, #4caf50);
-  }
-  .sys-b .sys-b-side.charging ha-icon {
-    color: var(--jbl-accent, var(--primary-color));
-  }
-  .sys-b .sys-b-side.low ha-icon {
-    color: var(--warning-color, #ffa600);
-  }
-  .sys-b .sys-b-side-name {
-    color: var(--secondary-text-color);
-    margin-inline-end: 2px;
   }
   .sys-b .sys-b-value {
     font-size: 0.9rem;
