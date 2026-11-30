@@ -15,8 +15,9 @@ All notable changes to this project are documented here. The format follows
   System tab, Dolby Atmos in the header and a drawing of the lying subwoofer.
 - `keep_height` option (also in the editor): the card keeps the height of its default tab, and a
   taller tab scrolls inside it, so switching tabs does not change the card's size.
-- `logo` option (also in the editor, under Advanced): an image URL shown in the header instead of
-  the drawn JBL badge, for example the logo from the box or the JBL app.
+- The header shows the JBL logo, bundled with the card (192 px, no request at runtime).
+  `logo` option (also in the editor, under Advanced): an image URL shown instead, or `none` for
+  the drawn JBL badge.
 
 ### Changed
 
