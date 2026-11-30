@@ -1,4 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
+import { render } from "lit";
+import "../src/jbl-bar-card";
+import type { JblBarCard } from "../src/jbl-bar-card";
+import { normalizeConfig } from "../src/config";
+import { renderSystemList } from "../src/tabs/system-layouts/list";
+import { systemModel } from "../src/tabs/system-model";
 import { bandLabelFromName, discover, findBars, watchedIds } from "../src/discovery";
 import { JblServices } from "../src/services";
 import { volumeStep } from "../src/tabs/home-model";
@@ -173,5 +179,44 @@ describe("JBL One bars (jbl_bar integration)", () => {
     expect(e.rear_online_left).toBe("binary_sensor.jbl_bar_1300mk2_left_online");
     expect(e.rear_charging_left).toBe("binary_sensor.jbl_bar_1300mk2_left_charging");
     expect(watchedIds(e)).toEqual(expect.arrayContaining(["button.jbl_bar_1300mk2_bass", "switch.jbl_bar_1300mk2_pure_voice"]));
+  });
+
+  it("shows the audio format, a battery per rear speaker, the on-time and the firmware in the System list", () => {
+    const hass = jblOne();
+    const add = (id: string, key: string, value: string, device = BAR, extra: Partial<HassEntity> = {}): void => {
+      hass.entities[id] = entity(id, key, device);
+      hass.states[id] = { ...state(id, value), ...extra };
+    };
+    add("switch.jbl_bar_1300mk2_power", "power", "on", BAR, { last_changed: new Date(Date.now() - (2 * 3600 + 5 * 60) * 1000).toISOString() });
+    add("binary_sensor.jbl_bar_1300mk2_right_online", "rear_online", "on", RIGHT);
+    add("binary_sensor.jbl_bar_1300mk2_right_charging", "rear_charging", "on", RIGHT);
+    hass.states["binary_sensor.jbl_bar_1300mk2_left_online"] = state("binary_sensor.jbl_bar_1300mk2_left_online", "on");
+    hass.states["binary_sensor.jbl_bar_1300mk2_left_charging"] = state("binary_sensor.jbl_bar_1300mk2_left_charging", "off");
+    hass.states["sensor.jbl_bar_1300mk2_left_battery"] = state("sensor.jbl_bar_1300mk2_left_battery", "100");
+    hass.states["sensor.jbl_bar_1300mk2_right_battery"] = state("sensor.jbl_bar_1300mk2_right_battery", "64");
+    hass.states["sensor.jbl_bar_1300mk2_audio_format"] = state(
+      "sensor.jbl_bar_1300mk2_audio_format",
+      "Dolby Surround / Dolby Digital / 16ch / 48 kHz",
+    );
+    hass.states["binary_sensor.jbl_bar_1300mk2_atmos_active"] = state("binary_sensor.jbl_bar_1300mk2_atmos_active", "on");
+    (hass.devices[BAR] as DeviceRegistryEntry).sw_version = "26.33.11.83.00";
+
+    const card = document.createElement("jbl-bar-card") as JblBarCard;
+    const ctx = card.buildContext(hass, discover(hass, MP), normalizeConfig({ type: "custom:jbl-bar-card", entity: MP }), "en");
+    const host = document.createElement("div");
+    render(renderSystemList(ctx, systemModel(ctx)), host);
+    const text = (cls: string): string => (host.querySelector(`.${cls}`)?.textContent ?? "").replace(/\s+/g, " ").trim();
+
+    expect(text("sys-b-audio_format")).toContain("Audio format Dolby Digital");
+    expect(text("sys-b-audio_format")).toContain("Dolby Surround · 16ch · 48 kHz");
+    expect(host.querySelector(".sys-b-audio_format .sys-b-tag.on")?.textContent).toBe("Atmos");
+    const sides = [...host.querySelectorAll(".sys-b-rears .sys-b-side")].map((e) => (e.textContent ?? "").replace(/\s+/g, ""));
+    expect(sides).toEqual(["L100%", "R64%"]);
+    expect(host.querySelector(".sys-b-rears .sys-b-side.charging ha-icon")).not.toBeNull();
+    expect(text("sys-b-rears")).toContain("Right: online, charging");
+    expect(text("sys-b-uptime")).toContain("On for 2 h 5 min");
+    expect(text("sys-b-firmware")).toContain("Firmware 26.33.11.83.00");
+    const rows = [...host.querySelectorAll(".sys-b-list > .sys-b-row")].map((r) => [...r.classList].find((c) => c.startsWith("sys-b-") && c !== "sys-b-row" && c !== "sys-b-link"));
+    expect(rows).toEqual(["sys-b-cal", "sys-b-uptime", "sys-b-play_medium", "sys-b-audio_format", "sys-b-rears", "sys-b-power_on_time", "sys-b-firmware"]);
   });
 });
