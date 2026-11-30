@@ -135,7 +135,7 @@ export interface JblBarCardConfig {
    * of making the card taller or shorter when they are opened.
    */
   keep_height?: boolean;
-  /** Image URL (for example /local/jbl-logo.webp) shown in the header instead of the drawn JBL badge. */
+  /** The header logo: the JBL logo ships with the card; an image URL replaces it, "none" shows the drawn JBL badge. */
   logo?: string;
   /**
    * Show the recent timers/messages even when several JBL bars exist. Their buttons

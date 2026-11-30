@@ -2,6 +2,7 @@ import { LitElement, html, nothing } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 import { CARD_TAG, EDITOR_TAG, normalizeConfig, pageTranslate } from "./config";
+import { IMAGES } from "./assets";
 import { PLATFORMS, discover, findBars, lookupBandIndexes, resolveBar, watchedIds } from "./discovery";
 import { formatDuration, formatNumber, formatTime } from "./format";
 import { dictionary, langOf, makeTranslate } from "./i18n";
@@ -635,8 +636,8 @@ export class JblBarCard extends LitElement {
     const power = powerToggle(ctx);
     return html`
       <div class="header">
-        ${this._config?.logo
-          ? html`<div class="badge-jbl img" aria-hidden="true"><img src=${this._config?.logo ?? ""} alt="" /></div>`
+        ${this._config?.logo !== "none"
+          ? html`<div class="badge-jbl img" aria-hidden="true"><img src=${this._config?.logo ?? IMAGES.jblLogo} alt="" /></div>`
           : html`<div class="badge-jbl" aria-hidden="true">
               <svg viewBox="0 0 30 14"><text x="15" y="12" text-anchor="middle" textLength="29" lengthAdjust="spacingAndGlyphs">JBL</text></svg>
             </div>`}
