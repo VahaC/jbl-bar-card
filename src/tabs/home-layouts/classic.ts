@@ -11,7 +11,7 @@ export function renderClassic(_ctx: TabContext, model: HomeModel): TemplateResul
     <div class="home">
       ${renderRoom(model.room)}
       ${model.standbyHint ? html`<div class="hint standby">${model.standbyHint}</div>` : nothing}
-      ${renderSource(model.source)} ${renderVolume(model.volume)} ${renderModes(model)} ${renderPlayback(model)}
+      ${renderSource(model.source)} ${renderVolume(model.volume)} ${renderPlayback(model)} ${renderModes(model)}
     </div>
   `;
 }
