@@ -18,6 +18,10 @@ All notable changes to this project are documented here. The format follows
 - The header shows the JBL logo, bundled with the card (192 px, no request at runtime).
   `logo` option (also in the editor, under Advanced): an image URL shown instead, or `none` for
   the drawn JBL badge.
+- System tab on JBL One bars: an Audio format row (the codec, with channels and sample rate under
+  it and an Atmos tag that lights while Atmos plays), a battery icon and level for each rear
+  speaker (charging shown in the icon), how long the bar has been on (from its power switch,
+  as these bars have no uptime sensor) and the firmware version.
 
 ### Changed
 
