@@ -184,6 +184,7 @@ export const ROLE_DOMAINS = {
   audio_sync: "number",
   bass_offset: "number",
   // switch
+  power: "switch",
   night: "switch",
   smart_mode: "switch",
   pure_voice: "switch",
