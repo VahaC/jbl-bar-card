@@ -116,6 +116,14 @@ describe("card shell", () => {
 });
 
 describe("Home tab", () => {
+  it("puts the playback controls under the volume, above the mode chips", async () => {
+    const m = await mountCard();
+    const home = m.$(".home")!;
+    const playback = home.querySelector(".section.playback")!;
+    const chips = home.querySelector(".chips")!;
+    expect(playback.compareDocumentPosition(chips) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("draws the speakers with batteries, bass level and dock state", async () => {
     const m = await mountCard();
     const left = m.$(".spk.left")!;
