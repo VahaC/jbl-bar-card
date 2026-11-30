@@ -11,7 +11,7 @@ All notable changes to this project are documented here. The format follows
 - Support for JBL One bars through the [jbl_bar](https://github.com/SH1FT-W/jbl-bar) integration
   (for example the Bar 1300MK2 / 1300XMK2): discovery and services, 0–100 volume with the bar's
   step, Atmos level, rear speakers from their own devices, seven labelled EQ bands, PureVoice,
-  Tones, Bass boost and Moment keys, rear speaker status, usage, broadcast and sleep timer on the
+  Tones, Bass boost and Moment keys, usage, broadcast and sleep timer on the
   System tab, Dolby Atmos in the header and a drawing of the lying subwoofer.
 - `keep_height` option (also in the editor): the card keeps the height of its default tab, and a
   taller tab scrolls inside it, so switching tabs does not change the card's size.
@@ -19,9 +19,7 @@ All notable changes to this project are documented here. The format follows
   `logo` option (also in the editor, under Advanced): an image URL shown instead, or `none` for
   the drawn JBL badge.
 - System tab on JBL One bars: an Audio format row (the codec, with channels and sample rate under
-  it and an Atmos tag that lights while Atmos plays), a battery icon and level for each rear
-  speaker (charging shown in the icon), how long the bar has been on (from its power switch,
-  as these bars have no uptime sensor) and the firmware version.
+  it and an Atmos tag that lights while Atmos plays) and the firmware version.
 
 ### Changed
 

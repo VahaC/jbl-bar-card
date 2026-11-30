@@ -140,7 +140,8 @@ speakers. What changes on these bars:
 - Rear speakers (battery, docked, online, charging) come from their own devices.
 - All seven Front EQ bands are shown with their frequency.
 - Home also shows PureVoice, Tones, Bass boost, Moment and Deep sleep; Sound adds Broadcast and the
-  sleep timer; System shows where the bar plays from, rear speaker status and the usage counters.
+  sleep timer; System shows where the bar plays from, the audio format, the usage counters and the
+  firmware.
 - The subwoofer picture is the rounded sub that lies on its side.
 - Timers, display messages and the other Bar 9.1 remote features are not available on these bars.
 
