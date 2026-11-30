@@ -18,9 +18,11 @@ const ROW_KEYS: ReadonlyArray<SysMetric["key"]> = [
   "uptime",
   "mode_after_standby",
   "play_medium",
+  "audio_format",
   "rears",
   "power_on_time",
   "playback_time",
+  "firmware",
 ];
 
 /** Id of the restart hint (unique inside one card's shadow root). */
@@ -270,10 +272,25 @@ function renderMetricRow(ctx: TabContext, m: SysMetric): TemplateResult {
       tone: m.key === "wifi" ? (m.tone ?? "neutral") : "neutral",
       title: m.label,
       sub: m.sub,
-      trailing: html`<span class="sys-b-value">${m.value}</span>`,
+      trailing: html`<span class="sys-b-value">${metricValue(m)}</span>`,
       live: false,
     })}
   </button>`;
+}
+
+/** Value of a metric row: battery icons per rear speaker, and an optional status tag. */
+function metricValue(m: SysMetric): TemplateResult | string {
+  const tag = m.tag ? html`<span class="sys-b-tag ${m.tag.on ? "on" : ""}">${m.tag.text}</span>` : nothing;
+  if (m.sides?.length) {
+    return html`<span class="sys-b-sides">
+      ${m.sides.map(
+        (s) => html`<span class="sys-b-side ${s.low ? "low" : ""} ${s.charging ? "charging" : ""}">
+          <span class="sys-b-side-name">${s.short}</span><ha-icon .icon=${s.icon}></ha-icon>${s.text}
+        </span>`,
+      )}
+    </span>`;
+  }
+  return m.tag ? html`${m.value}${tag}` : m.value;
 }
 
 function renderHidden(ctx: TabContext, model: SystemModel): TemplateResult | typeof nothing {
@@ -581,6 +598,46 @@ export const systemListStyles = css`
     background: var(--jbl-error);
   }
 
+  .sys-b .sys-b-tag {
+    margin-inline-start: 6px;
+    padding: 1px 7px;
+    border-radius: 9px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    border: 1px solid var(--divider-color);
+    color: var(--secondary-text-color);
+    opacity: 0.75;
+    vertical-align: middle;
+  }
+  .sys-b .sys-b-tag.on {
+    border-color: var(--jbl-accent, var(--primary-color));
+    color: var(--jbl-accent, var(--primary-color));
+    opacity: 1;
+  }
+  .sys-b .sys-b-sides {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .sys-b .sys-b-side {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .sys-b .sys-b-side ha-icon {
+    --mdc-icon-size: 16px;
+    color: var(--success-color, #4caf50);
+  }
+  .sys-b .sys-b-side.charging ha-icon {
+    color: var(--jbl-accent, var(--primary-color));
+  }
+  .sys-b .sys-b-side.low ha-icon {
+    color: var(--warning-color, #ffa600);
+  }
+  .sys-b .sys-b-side-name {
+    color: var(--secondary-text-color);
+    margin-inline-end: 2px;
+  }
   .sys-b .sys-b-value {
     font-size: 0.9rem;
     color: var(--jbl-muted);
