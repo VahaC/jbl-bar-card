@@ -803,8 +803,7 @@ export const cardStyles = css`
   .overlay {
     position: absolute;
     inset: 0;
-    /* No dimming: the card stays visible around the dialog. */
-    background: transparent;
+    background: rgba(0, 0, 0, 0.4);
     display: flex;
     align-items: center;
     justify-content: center;
