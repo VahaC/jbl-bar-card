@@ -56,8 +56,6 @@ function jblOne(atmos = "3"): HomeAssistant {
     entity("switch.jbl_bar_1300mk2_deep_sleep", "deep_sleep"),
     entity("sensor.jbl_bar_1300mk2_play_medium", "play_medium"),
     entity("sensor.jbl_bar_1300mk2_power_on_time", "power_on_time"),
-    entity("binary_sensor.jbl_bar_1300mk2_left_online", "rear_online", LEFT),
-    entity("binary_sensor.jbl_bar_1300mk2_left_charging", "rear_charging", LEFT),
     entity("sensor.jbl_bar_1300mk2_atmos_level", "atmos_level"),
     entity("sensor.jbl_bar_1300mk2_audio_format", "audio_format"),
     entity("number.jbl_bar_1300mk2_1000hz", "eq_band"),
@@ -176,8 +174,6 @@ describe("JBL One bars (jbl_bar integration)", () => {
     expect(e.deep_sleep).toBe("switch.jbl_bar_1300mk2_deep_sleep");
     expect(e.play_medium).toBe("sensor.jbl_bar_1300mk2_play_medium");
     expect(e.power_on_time).toBe("sensor.jbl_bar_1300mk2_power_on_time");
-    expect(e.rear_online_left).toBe("binary_sensor.jbl_bar_1300mk2_left_online");
-    expect(e.rear_charging_left).toBe("binary_sensor.jbl_bar_1300mk2_left_charging");
     expect(watchedIds(e)).toEqual(expect.arrayContaining(["button.jbl_bar_1300mk2_bass", "switch.jbl_bar_1300mk2_pure_voice"]));
   });
 
