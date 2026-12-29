@@ -15,9 +15,7 @@ All notable changes to this project are documented here. The format follows
   System tab, Dolby Atmos in the header and a drawing of the lying subwoofer.
 - `keep_height` option (also in the editor): the card keeps the height of its default tab, and a
   taller tab scrolls inside it, so switching tabs does not change the card's size.
-- The header shows the JBL logo, bundled with the card (192 px, no request at runtime).
-  `logo` option (also in the editor, under Advanced): an image URL shown instead, or `none` for
-  the drawn JBL badge.
+- `logo` option (also in the editor, under Advanced): show a custom image URL in the header instead of the drawn badge.
 - System tab on JBL One bars: an Audio format row (the codec, with channels and sample rate under
   it and an Atmos tag that lights while Atmos plays) and the firmware version.
 
@@ -32,8 +30,7 @@ All notable changes to this project are documented here. The format follows
   `--card-popup-background` / `--card-popup-backdrop-filter` when the theme sets them, then the
   theme's dialog surface (`--ha-dialog-surface-background` / `--ha-dialog-surface-backdrop-filter`).
   Themes with neither keep the current opaque look.
-- Confirmation dialog: the card behind it is no longer dimmed, so it looks like the other
-  pop-ups on the dashboard.
+- Confirmation dialog: the card behind it is dimmed to keep the dialog distinct from the card.
 - Lists (sound presets, timer durations): the opened list follows Home Assistant's dark or light
   mode instead of opening white on a dark theme, with the theme's background and text colours
   (`--dropdown-background-color` / `--dropdown-text-color` when the theme sets them).
