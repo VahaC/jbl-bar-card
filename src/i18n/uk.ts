@@ -1,7 +1,7 @@
 /** Ukrainian core strings. Keep the keys in sync with en.ts (tests check it). */
 export const uk: Record<string, string> = {
   "card.name": "JBL Bar Card",
-  "card.description": "Керування JBL Bar 9.1: джерело, гучність, звук, таймери, повідомлення на дисплеї та стан системи.",
+  "card.description": "Керування JBL Bar 9.1 або саундбаром JBL One: джерело, гучність, звук, таймери, повідомлення на дисплеї та стан системи.",
 
   "tab.home": "Головна",
   "tab.sound": "Звук",
@@ -28,10 +28,10 @@ export const uk: Record<string, string> = {
 
   "error.bar_unavailable": "Немає зв'язку із саундбаром, тож команду не надіслано. Спробуйте ще раз, коли він знову буде в мережі.",
   "error.no_bar":
-    "Не знайдено жодного JBL Bar 9.1. Спершу додайте інтеграцію JBL Bar 9.1 (jbl_bar_91), а потім виберіть її медіаплеєр у редакторі картки.",
+    "Не знайдено жодного саундбара JBL. Спершу додайте його інтеграцію: JBL Bar 9.1 (jbl_bar_91) або, для саундбарів JBL One, JBL Bar (jbl_bar). Потім виберіть медіаплеєр саундбара в редакторі картки.",
   "error.entity_not_found": "Сутності {entity} немає. Знайдені саундбари JBL: {bars}. Виберіть один із них у редакторі картки.",
   "error.not_jbl":
-    "{entity} не є медіаплеєром інтеграції JBL Bar 9.1 (jbl_bar_91). Знайдені саундбари JBL: {bars}. Виберіть один із них.",
+    "{entity} не є медіаплеєром інтеграції саундбарів JBL (jbl_bar_91 або jbl_bar). Знайдені саундбари JBL: {bars}. Виберіть один із них.",
   "error.connection_lost": "Зв'язок із Home Assistant обірвався, тож команда могла не дійти до саундбара. Спробуйте ще раз.",
 
   "svc.refused": "Саундбар відхилив команду: {error}",
@@ -58,7 +58,7 @@ export const uk: Record<string, string> = {
   "svc.not_a_recent": "{entity} не є нещодавнім таймером чи повідомленням.",
 
   "config.invalid": "Неправильна конфігурація.",
-  "config.entity": "entity має бути медіаплеєром JBL Bar 9.1 (наприклад, media_player.jbl_bar_9_1), а зараз «{value}».",
+  "config.entity": "entity має бути медіаплеєром саундбара JBL (наприклад, media_player.jbl_bar_9_1), а зараз «{value}».",
   "config.tabs_list": "tabs має бути списком із: {allowed}.",
   "config.unknown_tab": "Невідома вкладка {value} у tabs. Можна: {allowed}.",
   "config.unknown_default_tab": "Невідома default_tab «{value}». Можна: {allowed}.",

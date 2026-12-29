@@ -83,7 +83,7 @@ describe("card shell: entity checks", () => {
     document.body.appendChild(card);
     await card.updateComplete;
     const text = card.shadowRoot!.textContent ?? "";
-    expect(text).toContain("is not a media player of the JBL Bar 9.1 integration");
+    expect(text).toContain("is not a media player of a JBL bar integration (jbl_bar_91 or jbl_bar)");
     expect(text).toContain(MEDIA_PLAYER);
     expect(card.shadowRoot!.querySelector(".tabs")).toBeNull();
   });

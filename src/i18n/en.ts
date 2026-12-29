@@ -1,7 +1,7 @@
 /** Core strings (card shell, editor, shared errors, busy labels). Tab strings live in ./<tab>.ts. */
 export const en: Record<string, string> = {
   "card.name": "JBL Bar Card",
-  "card.description": "Control a JBL Bar 9.1: source, volume, sound, timers, display messages and system status.",
+  "card.description": "Control a JBL Bar 9.1 or a JBL One bar: source, volume, sound, timers, display messages and system status.",
 
   "tab.home": "Home",
   "tab.sound": "Sound",
@@ -28,10 +28,10 @@ export const en: Record<string, string> = {
 
   "error.bar_unavailable": "The soundbar is unreachable, so nothing was sent. Try again once it is back online.",
   "error.no_bar":
-    "No JBL Bar 9.1 found. Add the JBL Bar 9.1 integration (jbl_bar_91) first, then pick its media player in the card editor.",
+    "No JBL bar found. Add its integration first: JBL Bar 9.1 (jbl_bar_91), or JBL Bar (jbl_bar) for JBL One bars. Then pick the bar's media player in the card editor.",
   "error.entity_not_found": "{entity} does not exist. JBL bars found: {bars}. Pick one of them as entity in the card editor.",
   "error.not_jbl":
-    "{entity} is not a media player of the JBL Bar 9.1 integration (jbl_bar_91). JBL bars found: {bars}. Pick one of them as entity.",
+    "{entity} is not a media player of a JBL bar integration (jbl_bar_91 or jbl_bar). JBL bars found: {bars}. Pick one of them as entity.",
   "error.connection_lost": "The connection to Home Assistant was lost, so the command may not have reached the soundbar. Try again.",
 
   "svc.refused": "The soundbar refused the control: {error}",
@@ -58,7 +58,7 @@ export const en: Record<string, string> = {
   "svc.not_a_recent": "{entity} is not a recent timer or message.",
 
   "config.invalid": "Invalid configuration.",
-  "config.entity": "entity must be the media player of the JBL Bar 9.1 (for example media_player.jbl_bar_9_1), got \"{value}\".",
+  "config.entity": "entity must be the media player of your JBL bar (for example media_player.jbl_bar_9_1), got \"{value}\".",
   "config.tabs_list": "tabs must be a list of: {allowed}.",
   "config.unknown_tab": "Unknown tab {value} in tabs. Allowed: {allowed}.",
   "config.unknown_default_tab": "Unknown default_tab \"{value}\". Allowed: {allowed}.",

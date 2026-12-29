@@ -14,7 +14,8 @@ All notable changes to this project are documented here. The format follows
   (for example the Bar 1300MK2 / 1300XMK2): discovery and services, 0–100 volume with the bar's
   step, Atmos level, rear speakers from their own devices, seven labelled EQ bands, PureVoice,
   Tones, Bass boost and Moment keys, broadcast and sleep timer on the Sound tab, usage on the
-  System tab, Dolby Atmos in the header and a drawing of the lying subwoofer.
+  System tab, Dolby Atmos in the header and a drawing of the lying subwoofer. The visual editor
+  lists these bars, and the card's messages name both integrations.
 - `keep_height` option (also in the editor): the card keeps the height of its default tab, and a
   taller tab scrolls inside it, so switching tabs does not change the card's size.
 - `logo` option (also in the editor, under Advanced): show a custom image URL in the header

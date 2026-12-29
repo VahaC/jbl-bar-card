@@ -2,7 +2,7 @@
 export const fr: Record<string, string> = {
   "card.name": "JBL Bar Card",
   "card.description":
-    "Pilotez une JBL Bar 9.1 : source, volume, son, minuteurs, messages sur l'afficheur et état du système.",
+    "Pilotez une JBL Bar 9.1 ou une barre JBL One : source, volume, son, minuteurs, messages sur l'afficheur et état du système.",
 
   "tab.home": "Accueil",
   "tab.sound": "Son",
@@ -29,11 +29,11 @@ export const fr: Record<string, string> = {
 
   "error.bar_unavailable": "La barre de son est injoignable : rien n'a été envoyé. Réessayez quand elle sera de nouveau en ligne.",
   "error.no_bar":
-    "Aucune JBL Bar 9.1 trouvée. Ajoutez d'abord l'intégration JBL Bar 9.1 (jbl_bar_91), puis choisissez son lecteur multimédia dans l'éditeur de la carte.",
+    "Aucune barre de son JBL trouvée. Ajoutez d'abord son intégration : JBL Bar 9.1 (jbl_bar_91), ou JBL Bar (jbl_bar) pour les barres JBL One. Choisissez ensuite son lecteur multimédia dans l'éditeur de la carte.",
   "error.entity_not_found":
     "{entity} n'existe pas. Barres de son JBL trouvées : {bars}. Choisissez-en une comme entité dans l'éditeur de la carte.",
   "error.not_jbl":
-    "{entity} n'est pas un lecteur multimédia de l'intégration JBL Bar 9.1 (jbl_bar_91). Barres de son JBL trouvées : {bars}. Choisissez-en une comme entité.",
+    "{entity} n'est pas un lecteur multimédia d'une intégration de barre de son JBL (jbl_bar_91 ou jbl_bar). Barres de son JBL trouvées : {bars}. Choisissez-en une comme entité.",
   "error.connection_lost":
     "La connexion à Home Assistant a été perdue : la commande n'a peut-être pas atteint la barre de son. Réessayez.",
 
@@ -66,7 +66,7 @@ export const fr: Record<string, string> = {
 
   "config.invalid": "Configuration non valide.",
   "config.entity":
-    "entity doit être le lecteur multimédia de la JBL Bar 9.1 (par exemple media_player.jbl_bar_9_1), reçu « {value} ».",
+    "entity doit être le lecteur multimédia de votre barre de son JBL (par exemple media_player.jbl_bar_9_1), reçu « {value} ».",
   "config.tabs_list": "tabs doit être une liste parmi : {allowed}.",
   "config.unknown_tab": "Onglet inconnu {value} dans tabs. Valeurs possibles : {allowed}.",
   "config.unknown_default_tab": "default_tab inconnu « {value} ». Valeurs possibles : {allowed}.",

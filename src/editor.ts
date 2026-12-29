@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing } from "lit";
 import type { TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 import { EDITOR_TAG } from "./config";
-import { DOMAIN, findBars } from "./discovery";
+import { PLATFORMS, findBars } from "./discovery";
 import { langOf, makeTranslate } from "./i18n";
 import { TAB_IDS, TAB_LAYOUTS } from "./types";
 import type { HomeAssistant, JblBarCardConfig, TabId, Translate } from "./types";
@@ -64,6 +64,11 @@ export function cleanConfig(config: JblBarCardConfig): JblBarCardConfig {
   return out as unknown as JblBarCardConfig;
 }
 
+/** The entity picker lists the media players of every supported integration. */
+export const ENTITY_SELECTOR = {
+  entity: { filter: PLATFORMS.map((integration) => ({ integration, domain: "media_player" })) },
+};
+
 export class JblBarCardEditor extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private _config?: JblBarCardConfig;
@@ -88,7 +93,7 @@ export class JblBarCardEditor extends LitElement {
     // The default tab can only be one of the ticked tabs.
     const defaultOptions = tabOptions.filter((option) => tabs.includes(option.value));
     return [
-      { name: "entity", selector: { entity: { filter: { integration: DOMAIN, domain: "media_player" } } } },
+      { name: "entity", selector: ENTITY_SELECTOR },
       { name: "name", selector: { text: {} } },
       { name: "compact", selector: { boolean: {} } },
       ...(compact

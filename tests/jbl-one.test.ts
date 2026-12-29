@@ -3,6 +3,7 @@ import { render } from "lit";
 import "../src/jbl-bar-card";
 import type { JblBarCard } from "../src/jbl-bar-card";
 import { normalizeConfig } from "../src/config";
+import { ENTITY_SELECTOR } from "../src/editor";
 import { renderSystemList } from "../src/tabs/system-layouts/list";
 import { systemModel } from "../src/tabs/system-model";
 import { bandLabelFromName, discover, findBars, watchedIds } from "../src/discovery";
@@ -92,6 +93,13 @@ function jblOne(atmos = "3"): HomeAssistant {
 describe("JBL One bars (jbl_bar integration)", () => {
   it("finds the bar's media player", () => {
     expect(findBars(jblOne())).toEqual([MP]);
+  });
+
+  it("can be picked in the visual editor, like the Bar 9.1", () => {
+    expect(ENTITY_SELECTOR.entity.filter).toEqual([
+      { integration: "jbl_bar_91", domain: "media_player" },
+      { integration: "jbl_bar", domain: "media_player" },
+    ]);
   });
 
   it("maps the bar's entities to the card roles", () => {
