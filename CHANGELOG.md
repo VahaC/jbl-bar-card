@@ -6,12 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
 ### Added
 
 - Support for JBL One bars through the [jbl_bar](https://github.com/SH1FT-W/jbl-bar) integration
   (for example the Bar 1300MK2 / 1300XMK2): discovery and services, 0–100 volume with the bar's
   step, Atmos level, rear speakers from their own devices, seven labelled EQ bands, PureVoice,
-  Tones, Bass boost and Moment keys, usage, broadcast and sleep timer on the
+  Tones, Bass boost and Moment keys, broadcast and sleep timer on the Sound tab, usage on the
   System tab, Dolby Atmos in the header and a drawing of the lying subwoofer.
 - `keep_height` option (also in the editor): the card keeps the height of its default tab, and a
   taller tab scrolls inside it, so switching tabs does not change the card's size.
@@ -31,7 +33,6 @@ All notable changes to this project are documented here. The format follows
   `--card-popup-background` / `--card-popup-backdrop-filter` when the theme sets them, then the
   theme's dialog surface (`--ha-dialog-surface-background` / `--ha-dialog-surface-backdrop-filter`).
   Themes with neither keep the current opaque look.
-- Confirmation dialog: the card behind it is dimmed to keep the dialog distinct from the card.
 - Lists (sound presets, timer durations): the opened list follows Home Assistant's dark or light
   mode instead of opening white on a dark theme, with the theme's background and text colours
   (`--dropdown-background-color` / `--dropdown-text-color` when the theme sets them).
