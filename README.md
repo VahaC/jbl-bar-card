@@ -137,7 +137,8 @@ speakers. What changes on these bars:
 - Volume is shown and set on the bar's 0–100 scale, in the bar's own step.
 - Atmos height uses the "next level" key and the Atmos level sensor; the card presses the key until
   the bar reports the level you picked.
-- The Home tab shows each rear speaker's battery and whether it is docked. Online and charging status are not currently shown.
+- The Home tab shows each rear speaker's battery and whether it is docked. Online and charging
+  status are not currently shown.
 - All seven Front EQ bands are shown with their frequency.
 - Home also shows PureVoice, Tones, Bass boost, Moment and Deep sleep; Sound adds Broadcast and the
   sleep timer; System shows where the bar plays from, the audio format, the usage counters and the
