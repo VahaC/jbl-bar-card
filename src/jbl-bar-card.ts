@@ -2,7 +2,6 @@ import { LitElement, html, nothing } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 import { CARD_TAG, EDITOR_TAG, normalizeConfig, pageTranslate } from "./config";
-import { IMAGES } from "./assets";
 import { PLATFORMS, discover, findBars, lookupBandIndexes, resolveBar, watchedIds } from "./discovery";
 import { formatDuration, formatNumber, formatTime } from "./format";
 import { dictionary, langOf, makeTranslate } from "./i18n";
