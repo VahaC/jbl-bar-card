@@ -108,6 +108,8 @@ export const en: Record<string, string> = {
   "editor.name": "Name",
   "editor.name_helper": "Leave empty to use the device name.",
   "editor.compact": "Compact (Home only, no tabs)",
+  "editor.keep_height": "Keep the height of the default tab (other tabs scroll inside)",
+  "editor.logo": "Logo image (URL, or none for the drawn badge)",
   "editor.tabs": "Visible tabs",
   "editor.default_tab": "Default tab",
   "editor.advanced": "Advanced",

@@ -3,6 +3,7 @@
 // differ in how they look.
 import { numericState } from "../format";
 import { LOW_BATTERY, isBlankState as isBlank } from "../state";
+import { JBL_ONE_DOMAIN } from "../discovery";
 import type { TabContext } from "../types";
 import { SYSTEM_KEYS, calibrationPhase, uptimeSeconds, wifiQuality } from "./system";
 import type { CalibrationKind } from "./system";
@@ -31,7 +32,18 @@ export interface SysAction {
 }
 
 export interface SysMetric {
-  key: "cpu" | "memory" | "temperature" | "wifi" | "uptime" | "mode_after_standby";
+  key:
+    | "cpu"
+    | "memory"
+    | "temperature"
+    | "wifi"
+    | "uptime"
+    | "mode_after_standby"
+    | "play_medium"
+    | "audio_format"
+    | "power_on_time"
+    | "playback_time"
+    | "firmware";
   entity: string;
   icon: string;
   label: string;
@@ -45,6 +57,8 @@ export interface SysMetric {
   tone?: Tone;
   sub?: string;
   title?: string;
+  /** Small status tag next to the value ("Atmos": lit when active). */
+  tag?: { text: string; on: boolean };
 }
 
 export interface SysBattery {
@@ -263,6 +277,66 @@ export function systemModel(ctx: TabContext): SystemModel {
       label: t("system.mode_after_standby"),
       value: state === "smart" || state === "standard" ? t(`header.mode_${state}`) : isBlank(state) ? unknown : state!,
       title: t("system.mode_after_standby_hint"),
+    });
+  }
+  if (entities.play_medium) {
+    const state = ctx.stateOf(entities.play_medium)?.state;
+    metrics.push({
+      key: "play_medium",
+      entity: entities.play_medium,
+      icon: "mdi:play-network-outline",
+      label: t("system.play_medium"),
+      value: isBlank(state) ? unknown : state!,
+    });
+  }
+  // JBL One bars report long formats ("Dolby Surround / Dolby Digital / 16ch / 48 kHz") that the
+  // header cuts off on a phone; the Bar 9.1's short ones ("PCM 2.0") fit in the header.
+  const jblOne = entities.platform === JBL_ONE_DOMAIN;
+  if (jblOne && entities.audio_format) {
+    const state = ctx.stateOf(entities.audio_format)?.state;
+    const parts = isBlank(state) ? [] : state!.split("/").map((p) => p.trim()).filter(Boolean);
+    // "Dolby Surround / Dolby Digital / 16ch / 48 kHz": the codec is the last part that is not channels or rate.
+    const isDetail = (p: string): boolean => /^\d+(\.\d+)?\s*(ch|k?hz|bit)$/i.test(p);
+    const codecIndex = parts.map(isDetail).lastIndexOf(false);
+    const codec = codecIndex >= 0 ? parts[codecIndex] : parts[0];
+    const rest = parts.filter((_, i) => i !== (codecIndex >= 0 ? codecIndex : 0));
+    const atmos = ctx.stateOf(entities.atmos_active)?.state;
+    metrics.push({
+      key: "audio_format",
+      entity: entities.audio_format,
+      icon: "mdi:surround-sound-5-1",
+      label: t("system.audio_format"),
+      value: codec ?? unknown,
+      sub: rest.length ? rest.join(" · ") : undefined,
+      title: isBlank(state) ? undefined : state,
+      tag: atmos === "on" || atmos === "off" ? { text: "Atmos", on: atmos === "on" } : undefined,
+    });
+  }
+  const hours = (key: "power_on_time" | "playback_time", icon: string): void => {
+    const id = entities[key];
+    if (!id) return;
+    const v = num(id, 0);
+    metrics.push({
+      key,
+      entity: id,
+      icon,
+      label: t(`system.${key}`),
+      value: v === undefined ? unknown : t("system.hours", { value: ctx.formatNumber(v) }),
+      number: v,
+    });
+  };
+  hours("power_on_time", "mdi:power-plug-outline");
+  hours("playback_time", "mdi:music-circle-outline");
+  // JBL One bars only: the jbl_bar integration puts the firmware on the device and has no sensor for it.
+  const deviceId = entities.device_id ?? ctx.hass.entities?.[entities.media_player]?.device_id;
+  const firmware = jblOne && deviceId ? ctx.hass.devices?.[deviceId]?.sw_version : undefined;
+  if (firmware) {
+    metrics.push({
+      key: "firmware",
+      entity: entities.media_player,
+      icon: "mdi:chip",
+      label: t("system.firmware"),
+      value: firmware,
     });
   }
   const hiddenMetrics = [

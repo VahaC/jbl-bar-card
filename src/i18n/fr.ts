@@ -116,6 +116,8 @@ export const fr: Record<string, string> = {
   "editor.name": "Nom",
   "editor.name_helper": "Laissez vide pour utiliser le nom de l'appareil.",
   "editor.compact": "Compact (Accueil seulement, sans onglets)",
+  "editor.keep_height": "Garder la hauteur de l'onglet par défaut (les autres onglets défilent à l'intérieur)",
+  "editor.logo": "Image du logo (URL, ou none pour le badge dessiné)",
   "editor.tabs": "Onglets visibles",
   "editor.default_tab": "Onglet par défaut",
   "editor.advanced": "Avancé",

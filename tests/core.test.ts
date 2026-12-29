@@ -18,6 +18,7 @@ describe("config", () => {
       tabs: ["home", "sound", "timers", "system"],
       default_tab: "home",
       compact: false,
+      keep_height: false,
       recent: false,
       layouts: { home: "classic", sound: "classic", timers: "classic", system: "list" },
     });
@@ -127,5 +128,12 @@ describe("state helpers", () => {
     expect(selectOptions(entity, ["z"])).toEqual(["a", "b"]);
     expect(selectOptions(st("x"), ["standby", "always"])).toEqual(["standby", "always"]);
     expect(selectOptions(undefined, ["z"])).toEqual(["z"]);
+  });
+});
+
+describe("logo option", () => {
+  it("keeps a logo URL and drops an empty one", () => {
+    expect(normalizeConfig({ type: "custom:jbl-bar-card", logo: " /local/jbl.webp " }).logo).toBe("/local/jbl.webp");
+    expect(normalizeConfig({ type: "custom:jbl-bar-card", logo: "" }).logo).toBeUndefined();
   });
 });

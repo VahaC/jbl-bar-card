@@ -200,6 +200,14 @@ describe("card shell: header and grid", () => {
     expect(opened).toBe(MEDIA_PLAYER);
   });
 
+  it("shows the drawn JBL badge by default and a configured logo when supplied", async () => {
+    const byDefault = await mountCard();
+    expect(byDefault.$(".badge-jbl.img")).toBeNull();
+    expect(byDefault.$(".badge-jbl svg")).not.toBeNull();
+    const custom = await mountCard({ logo: "/local/jbl.webp" });
+    expect((custom.$(".badge-jbl.img img") as HTMLImageElement).getAttribute("src")).toBe("/local/jbl.webp");
+  });
+
   it("cannot be shrunk below the full width of a section", () => {
     expect(new JblBarCard().getGridOptions().min_columns).toBe(12);
   });

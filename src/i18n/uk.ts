@@ -108,6 +108,8 @@ export const uk: Record<string, string> = {
   "editor.name": "Назва",
   "editor.name_helper": "Залиште порожнім, щоб показувати назву пристрою.",
   "editor.compact": "Компактно (лише Головна, без вкладок)",
+  "editor.keep_height": "Зберігати висоту вкладки за замовчуванням (інші вкладки прокручуються всередині)",
+  "editor.logo": "Зображення логотипа (URL або none для намальованого значка)",
   "editor.tabs": "Видимі вкладки",
   "editor.default_tab": "Вкладка за замовчуванням",
   "editor.advanced": "Додатково",
