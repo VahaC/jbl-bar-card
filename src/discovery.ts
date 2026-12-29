@@ -233,8 +233,6 @@ function discoverJblOne(hass: HomeAssistant, all: EntityRegistryDisplayEntry[], 
     const side = rearSide(hass, device.id);
     for (const entry of all.filter((e) => e.platform === JBL_ONE_DOMAIN && e.device_id === device.id)) {
       if (entry.translation_key === "rear_battery" && side) result[`rear_battery_${side}`] ??= entry.entity_id;
-      if (entry.translation_key === "rear_online" && side) result[`rear_online_${side}`] ??= entry.entity_id;
-      if (entry.translation_key === "rear_charging" && side) result[`rear_charging_${side}`] ??= entry.entity_id;
       // Both rears dock together; the left one stands for both (the right one when there is no left).
       if (entry.translation_key === "rear_docked" && (side === "left" || !result.rear_docked)) result.rear_docked = entry.entity_id;
     }
