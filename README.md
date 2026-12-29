@@ -137,7 +137,7 @@ speakers. What changes on these bars:
 - Volume is shown and set on the bar's 0–100 scale, in the bar's own step.
 - Atmos height uses the "next level" key and the Atmos level sensor; the card presses the key until
   the bar reports the level you picked.
-- Rear speakers (battery, docked, online, charging) come from their own devices.
+- The Home tab shows each rear speaker's battery and whether it is docked. Online and charging status are not currently shown.
 - All seven Front EQ bands are shown with their frequency.
 - Home also shows PureVoice, Tones, Bass boost, Moment and Deep sleep; Sound adds Broadcast and the
   sleep timer; System shows where the bar plays from, the audio format, the usage counters and the
@@ -208,7 +208,7 @@ entity: media_player.jbl_bar_9_1
 | `default_tab` | string  | `home`                            | Tab shown when the dashboard opens. |
 | `compact`     | boolean | `false`                           | Home only, without tabs. |
 | `keep_height` | boolean | `false`                           | Keep the card at the height of its default tab; the other tabs scroll inside it. |
-| `logo`        | string  | JBL logo (ships with the card)    | Image URL (for example `/local/jbl-logo.webp`) shown in the header instead of the bundled JBL logo; `none` shows the drawn JBL badge. |
+| `logo`        | string  | drawn JBL badge                   | Optional image URL shown in the header instead of the drawn badge. |
 | `recent`      | boolean | `false`                           | Show the recent timers and messages even when you have several JBL bars. Those buttons belong to the first bar Home Assistant loaded, so turn this on only on that bar's card. |
 | `layouts`     | map     | the first layout of every tab     | Layout per tab, for example `layouts: {sound: mixer, system: health}`. See [Layouts](#layouts). |
 
