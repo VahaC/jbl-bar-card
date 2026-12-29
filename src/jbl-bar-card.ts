@@ -636,8 +636,8 @@ export class JblBarCard extends LitElement {
     const power = powerToggle(ctx);
     return html`
       <div class="header">
-        ${this._config?.logo !== "none"
-          ? html`<div class="badge-jbl img" aria-hidden="true"><img src=${this._config?.logo ?? IMAGES.jblLogo} alt="" /></div>`
+        ${this._config?.logo && this._config.logo !== "none"
+          ? html`<div class="badge-jbl img" aria-hidden="true"><img src=${this._config.logo} alt="" /></div>`
           : html`<div class="badge-jbl" aria-hidden="true">
               <svg viewBox="0 0 30 14"><text x="15" y="12" text-anchor="middle" textLength="29" lengthAdjust="spacingAndGlyphs">JBL</text></svg>
             </div>`}
