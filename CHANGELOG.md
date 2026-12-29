@@ -15,7 +15,8 @@ All notable changes to this project are documented here. The format follows
   System tab, Dolby Atmos in the header and a drawing of the lying subwoofer.
 - `keep_height` option (also in the editor): the card keeps the height of its default tab, and a
   taller tab scrolls inside it, so switching tabs does not change the card's size.
-- `logo` option (also in the editor, under Advanced): show a custom image URL in the header instead of the drawn badge.
+- `logo` option (also in the editor, under Advanced): show a custom image URL in the header
+  instead of the drawn badge.
 - System tab on JBL One bars: an Audio format row (the codec, with channels and sample rate under
   it and an Atmos tag that lights while Atmos plays) and the firmware version.
 
