@@ -1,12 +1,15 @@
 # JBL Bar Card
 
-A Home Assistant dashboard card for the **JBL Bar 9.1** with the
-JBL Bar Toolkit integration (`jbl_bar_91`).
-One card shows the speakers, source, volume, sound settings, timers, display messages and
-system status, and talks to the bar through the integration's own services: no YAML
-packages, scripts or helpers are needed.
+A Home Assistant dashboard card for JBL soundbars:
 
-**Built on two projects you need first:**
+- the **JBL Bar 9.1** with the JBL Bar Toolkit integration (`jbl_bar_91`);
+- **JBL One bars** such as the Bar 1300MK2 / 1300XMK2 with the JBL Bar integration (`jbl_bar`).
+
+One card shows the speakers, source, volume, sound settings and system status, plus timers and
+display messages on the Bar 9.1. It talks to the bar through the integration's own entities and
+services: no YAML packages, scripts or helpers are needed.
+
+**For a Bar 9.1 you need two projects first:**
 
 ```
 JBL Bar 9.1  ←  browser remote (kisinga/jbl-bar-toolkit)  ←  jbl_bar_91 integration (naonak/jbl-bar-toolkit-ha)  ←  this card
@@ -17,8 +20,11 @@ JBL Bar 9.1  ←  browser remote (kisinga/jbl-bar-toolkit)  ←  jbl_bar_91 inte
 2. [naonak/jbl-bar-toolkit-ha](https://github.com/naonak/jbl-bar-toolkit-ha): the Home Assistant
    integration that talks to that remote (0.13.2 or newer).
 
+**For a JBL One bar you need one:** [SH1FT-W/jbl-bar](https://github.com/SH1FT-W/jbl-bar), the Home
+Assistant integration that talks to the bar directly. See [JBL One bars](#jbl-one-bars).
+
 The card only displays and controls what the integration provides. See
-[Requirements](#requirements) for which card blocks need which remote feature.
+[Requirements](#requirements) for which card blocks need which Bar 9.1 remote feature.
 
 [![Open in Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=VahaC&repository=jbl-bar-card&category=plugin)
 [![Validate](https://github.com/VahaC/jbl-bar-card/actions/workflows/validate.yml/badge.svg)](https://github.com/VahaC/jbl-bar-card/actions/workflows/validate.yml)
@@ -45,17 +51,18 @@ The bar runs one command at a time, so every control follows the same rules:
 - English, Ukrainian and French, following your Home Assistant language. Light and dark themes,
   from 300 px wide.
 - Three layouts for every tab, chosen per tab: see [Layouts](#layouts). The descriptions below
-  are of the default layouts; the others show the same information and controls.
+  are of the default layouts on a Bar 9.1. The other layouts show the same information and
+  controls; [JBL One bars](#jbl-one-bars) differ in a few places.
 
 ### Home
 
 - Room view: rear left and right speakers with their battery level, the bar, the subwoofer with
   the bass level ("Bass 3/5"), and whether the rears are docked or detached.
 - Source: TV, HDMI or Bluetooth.
-- Volume 0–32: big number, − and + steps, a slider and mute.
-- Smart mode and Night chips.
+- Volume 0–32: big number, − and + steps, a slider and mute. It shows "Off" while the bar is off.
 - Playback buttons and what is playing (title, artist, app), only when the current source
   supports them.
+- Smart mode and Night chips.
 
 ### Sound
 
@@ -105,6 +112,8 @@ The default `list` layout:
 ## Requirements
 
 - Home Assistant 2025.1 or newer.
+- For a JBL One bar: the **JBL Bar** integration, see [JBL One bars](#jbl-one-bars). The next two
+  points are for the Bar 9.1 only.
 - The **JBL Bar Toolkit (Bar 9.1)** integration (`jbl_bar_91`,
   [naonak/jbl-bar-toolkit-ha](https://github.com/naonak/jbl-bar-toolkit-ha)) **0.13.2 or newer**, set
   up for your bar. The card reads the structured `timers` and `messages` attributes of that version.
@@ -127,10 +136,13 @@ The default `list` layout:
 - No YAML packages, scripts or helpers: the card calls the integration's services
   (`jbl_bar_91.timer_start`, `jbl_bar_91.display_message`, ...) and the entities directly.
 
-### JBL One bars (Bar 1300MK2 / 1300XMK2 and similar)
+### JBL One bars
 
 The card also works with bars set up through the **JBL Bar** integration (`jbl_bar`,
-[SH1FT-W/jbl-bar](https://github.com/SH1FT-W/jbl-bar)), which talks to the JBL One app API.
+[SH1FT-W/jbl-bar](https://github.com/SH1FT-W/jbl-bar)), which talks to the JBL One app API and
+needs Home Assistant 2026.9 or newer. The card was developed with a Bar 1300MK2; other JBL One bars
+should work but have not been tested.
+
 Pick the bar's `media_player` as `entity`; the rest is found from the device and its rear
 speakers. What changes on these bars:
 
@@ -203,13 +215,13 @@ entity: media_player.jbl_bar_9_1
 
 | Option        | Type    | Default                           | Description |
 |---------------|---------|-----------------------------------|-------------|
-| `entity`      | string  | the first JBL Bar 9.1 found       | The bar's media player (from the `jbl_bar_91` integration). All other entities are found from it. |
+| `entity`      | string  | the first JBL bar found           | The bar's media player (from the `jbl_bar_91` or `jbl_bar` integration). All other entities are found from it. |
 | `name`        | string  | the device name                   | Name in the header. |
-| `tabs`        | list    | `[home, sound, timers, system]`   | Tabs to show. |
+| `tabs`        | list    | `[home, sound, timers, system]`   | Tabs to show. Timers is hidden when the bar has no timers, messages or display clock, as on JBL One bars. |
 | `default_tab` | string  | `home`                            | Tab shown when the dashboard opens. |
 | `compact`     | boolean | `false`                           | Home only, without tabs. |
-| `keep_height` | boolean | `false`                           | Keep the card at the height of its default tab; the other tabs scroll inside it. |
-| `logo`        | string  | drawn JBL badge                   | Optional image URL shown in the header instead of the drawn badge. |
+| `keep_height` | boolean | `false`                           | Keep the card at the height of its default tab; the other tabs scroll inside it. Not used with `compact`. |
+| `logo`        | string  | drawn JBL badge                   | Image URL shown in the header instead of the drawn badge. Leave it out, or set `none`, for the drawn badge. |
 | `recent`      | boolean | `false`                           | Show the recent timers and messages even when you have several JBL bars. Those buttons belong to the first bar Home Assistant loaded, so turn this on only on that bar's card. |
 | `layouts`     | map     | the first layout of every tab     | Layout per tab, for example `layouts: {sound: mixer, system: health}`. See [Layouts](#layouts). |
 
@@ -269,6 +281,10 @@ The card uses your theme's colours. The accent is JBL orange; to change it, set
 accent-coloured text use darker shades so they stay readable (WCAG AA): set `jbl-bar-accent-fill`
 (behind white text) and `jbl-bar-accent-text` (text on the card) when you change the accent.
 
+The confirmation dialog uses `card-popup-background` and `card-popup-backdrop-filter` when your theme
+sets them, then the theme's own dialog surface. Opened lists use `dropdown-background-color` and
+`dropdown-text-color` when the theme sets them.
+
 ## Development
 
 ```bash
@@ -289,6 +305,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the card is organised.
 - [naonak](https://github.com/naonak) for
   [JBL Bar Toolkit for Home Assistant](https://github.com/naonak/jbl-bar-toolkit-ha), the
   `jbl_bar_91` integration whose entities and services this card uses.
+- [SH1FT-W](https://github.com/SH1FT-W) for [JBL Bar](https://github.com/SH1FT-W/jbl-bar), the
+  `jbl_bar` integration behind the JBL One bars.
 
 ## License
 

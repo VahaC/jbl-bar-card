@@ -18,7 +18,10 @@ src/
   styles.ts         shared CSS building blocks (see the comment at the top)
   types.ts          HA typings, config, roles, BarEntities, TabContext
   i18n/             index.ts (lookup), en/uk/fr core strings, one strings module per tab
-  tabs/             home.ts, sound.ts, timers.ts, system.ts
+  errors.ts         turns service errors into the card's own texts
+  assets.ts         the speaker drawings from assets/, inlined as data: URLs
+  tabs/             home.ts, sound.ts, timers.ts, system.ts: each builds <tab>-model.ts (all
+                    decisions) and hands it to the chosen file in <tab>-layouts/ (looks only)
 demo/               npm run dev: the card against a complete fake hass (mock-hass.ts)
 tests/              vitest + happy-dom; helpers.ts mounts the card on the mock
 ```
@@ -40,7 +43,12 @@ export function renderSoundTab(ctx: TabContext): TemplateResult;
 export const soundStyles: CSSResult; // only this tab's CSS; the shared classes are in styles.ts
 ```
 
-(`renderTimersTab` / `timersStyles`, `renderSystemTab` / `systemStyles` likewise.)
+(`renderTimersTab` / `timersStyles`, `renderSystemTab` / `systemStyles` likewise. With several
+layouts per tab, the styles are an array: one `CSSResult` per layout.)
+
+How a layout uses its tab's model: [Home](layouts-home.md), [Sound](layouts-sound.md),
+[Timers](layouts-timers.md). System works the same way (`system-model.ts`; layouts `list`, `map`
+and `health`).
 
 A tab is a pure function of `ctx`. It must not keep module-level state (several cards can be
 on one dashboard). Local UI state (form fields, drag values, open menus) goes in
@@ -55,7 +63,7 @@ Defined in `src/types.ts`:
 | Member | What it is |
 |--------|------------|
 | `hass` | The current HA object. |
-| `config` | Normalized card config (`tabs`, `default_tab`, `compact`, `name`, `recent`). |
+| `config` | Normalized card config (`tabs`, `default_tab`, `compact`, `keep_height`, `logo`, `name`, `recent`, `layouts`). |
 | `entities` | `BarEntities`: entity ids by role (see below). Any role may be missing. |
 | `services` | `JblServices` bound to this bar's media_player. Every method returns a promise that rejects on error. |
 | `lang`, `t(key, vars?)` | Language (`en` / `uk` / `fr`) and translation. Tab keys are `"<tab>.<key>"`. `vars.count` selects plural forms. |
@@ -102,8 +110,8 @@ void ctx.call("sound.bass", () => ctx.services.selectOption(ctx.entities.bass!, 
 
 ### Roles (`ctx.entities`)
 
-The role is the integration's translation_key; discovery matches device_id + platform `jbl_bar_91` +
-translation_key + domain, never entity_id text.
+The role is the integration's translation_key; discovery matches device_id + platform + translation_key +
+domain, never entity_id text. The platform is `jbl_bar_91` (Bar 9.1) or `jbl_bar` (JBL One bars, see below).
 
 - `media_player` (always present; the target of every `jbl_bar_91.*` service)
 - select: `bass`, `center`, `atmos`, `rear`, `eq_preset`, `display_clock_when`
@@ -119,6 +127,21 @@ translation_key + domain, never entity_id text.
 - Unregistered fixed-id buttons (only in `hass.states`): `timerLines[]`, `messageLines[]`, `recentTimers[]`,
   `recentMessages[]`. They are filled only when one JBL bar exists, or with config `recent: true`, because
   they carry no device id. Empty slots have state `unavailable`.
+
+JBL One bars (`discoverJblOne` in `src/discovery.ts`) use the same roles where the settings match, with
+these differences:
+
+- `platform` is `"jbl_bar"`; `volumeMax` and `volumeStep` are 100 and 3.
+- Extra roles: select `broadcast`, `sleep_timer`; switch `pure_voice`, `deep_sleep`, `feedback_tone`; button
+  `bass_boost`, `moment`; sensor `play_medium`, `power_on_time`, `playback_time`; binary_sensor
+  `atmos_active`.
+- `jbl_bar` names some settings differently: `night_mode` is the role `night`, `calibration` is `calibrate`,
+  `rear_volume` is `rear`, and the `bass` button is `bass_boost`.
+- The rear speakers are their own devices, connected through the bar: `rear_battery_*` and `rear_docked`
+  come from them.
+- `atmos` is the level sensor. `cycles` holds the button that steps it to the next level.
+- `eqBands` has every band the bar reports, sorted by frequency, with the labels in `eqBandLabels`.
+- No timers, messages, display clock or `command_running`.
 
 Notes:
 

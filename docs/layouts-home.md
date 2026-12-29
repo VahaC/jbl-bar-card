@@ -87,14 +87,16 @@ pair the changing `label` with `aria-pressed` (a screen reader would say "Unmute
 - `source?` (missing without a media_player): `title`, `current`, `otherText` (when the current
   source is not a button), `enabled`, `reason`, `options[]` with `value`, `label`, `active`,
   `pending`, `enabled`, `select()` (selecting the current source again does nothing).
-- `volume?`: `title`, `max` (32), `current`, `shown` (drag value, else pending target, else
-  current), `shownText`, `pending`, `muted` and `mutedText` (the bar's reported state), `reason`,
+- `volume?`: `title`, `max` (32 on the Bar 9.1, 100 on JBL One bars), `current`, `shown` (drag
+  value, else pending target, else current), `shownText`, `off` and `offText` (standby or
+  unreachable: show "Off" instead of the number), `pending`, `muted` and `mutedText` (the bar's reported state), `reason`,
   the actions `down`, `up`, `mute` (a `HomeToggle`: `on`, `label` and `icon` follow the pending
   target), and `slider`.
 - `modes?` (missing when the bar has none): `smart` (a `HomeToggle`, or the Standard mode
   `HomeButton` on remotes without the Smart switch) and `night`. A mode whose entity reports no
   state is disabled with a `reason`: the unreachable text, the standby hint in standby (drop it
-  when the standby hint is already shown), else "Night is unavailable right now".
+  when the standby hint is already shown), else "Night is unavailable right now". `extra?` holds
+  the other sound keys of JBL One bars (PureVoice, Tones, Bass boost, Moment, Deep sleep).
 - `playback?` (missing while off, or with neither buttons nor track): `title` (title or artist),
   `subtitle` ("Artist · via Spotify"), `hasInfo`, raw `trackTitle`/`artist`/`app`, and `actions[]`
   (`HomePlaybackAction`: also `action` and `primary` for the big play/pause button).
@@ -113,7 +115,7 @@ pair the changing `label` with `aria-pressed` (a screen reader would say "Unmute
 - **Debounce.** The Home tab has none: the slider sends on release only, steppers send per tap.
 - **Long press / hold to repeat.** The tab has no long-press action. A layout that wants hold to
   repeat may call `up.run()` on a timer while the pointer is down (one command per repeat; the model
-  stops at 0 and 32), and must clear the timer on `pointerup`/`pointercancel`/`blur`. Keep the timer
+  stops at 0 and `volume.max`), and must clear the timer on `pointerup`/`pointercancel`/`blur`. Keep the timer
   in `ctx.local("home_<name>")`, never in a module variable.
 - **Forms.** The Home tab has no form state.
 

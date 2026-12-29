@@ -43,7 +43,7 @@ on every render; its functions act on that render's context.
 
 | Field | Meaning |
 | --- | --- |
-| `levels: SoundLevel[]` | bass, center, atmos, rear, only those that exist, in this order |
+| `levels: SoundLevel[]` | bass, center, atmos, rear, broadcast, sleep_timer (the last two on JBL One bars), only those that exist, in this order |
 | `audioSync?: SoundStepper` | audio sync in ms |
 | `eq?: SoundEq` | Front EQ; undefined when there is no preset, status or band entity |
 | `bassOffset?: SoundBassOffset` | bass offset in dB (classic shows it inside the EQ block, or alone when `eq` is missing) |
@@ -152,6 +152,7 @@ reset?: SoundAction`
 shortText, valueText, dragging, pending, enabled, reason?, reasonKind?, preview(value),
 commit(value), cancel()`
 
+- The number of bands and their labels depend on the bar: five on the Bar 9.1, seven on JBL One bars.
 - Drag: see "Drag previews". `commit` snaps, then sends debounced (`SOUND_TIMING.eqMs` = 400 ms).
   Bands are sent one after another because each band write sends the whole curve.
 - `position` is where to put the slider thumb; `shortText` ("-1.5") is for a label, `valueText`
