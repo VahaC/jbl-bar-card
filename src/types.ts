@@ -223,10 +223,6 @@ export const ROLE_DOMAINS = {
   messages: "sensor",
   // binary_sensor
   rear_docked: "binary_sensor",
-  rear_online_left: "binary_sensor",
-  rear_online_right: "binary_sensor",
-  rear_charging_left: "binary_sensor",
-  rear_charging_right: "binary_sensor",
   atmos_active: "binary_sensor",
   bluetooth_connected: "binary_sensor",
   command_running: "binary_sensor",
