@@ -18,9 +18,9 @@
   "devDependencies": {
     "@mdi/js": "7.4.47",
     "@types/node": "22.20.5",
-    "happy-dom": "20.14.6",
+    "happy-dom": "21.0.4",
     "typescript": "5.9.3",
-    "vite": "7.3.7",
-    "vitest": "3.2.7"
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
   }
 }
